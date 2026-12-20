@@ -17,6 +17,8 @@ class TokenController extends Controller
     /**
      * Exchange valid credentials for a new API token.
      *
+     * @unauthenticated
+     *
      * @throws ValidationException
      */
     public function store(StoreTokenRequest $request): JsonResponse
