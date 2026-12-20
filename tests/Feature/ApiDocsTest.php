@@ -1,17 +1,12 @@
 <?php
 
-it('serves the API docs in the local environment', function () {
-    $this->app['env'] = 'local';
+it('serves the API docs to guests in any environment', function (string $environment) {
+    $this->app['env'] = $environment;
+
+    $this->assertGuest();
 
     $this->get(route('scramble.docs.ui'))->assertOk();
     $this->getJson(route('scramble.docs.document'))
         ->assertOk()
         ->assertJsonPath('paths./tokens.post.security', []);
-});
-
-it('returns 403 for the API docs outside the local environment', function () {
-    $this->app['env'] = 'production';
-
-    $this->get(route('scramble.docs.ui'))->assertForbidden();
-    $this->getJson(route('scramble.docs.document'))->assertForbidden();
-});
+})->with(['local', 'production']);

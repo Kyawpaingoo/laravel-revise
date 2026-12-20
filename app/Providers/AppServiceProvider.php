@@ -2,12 +2,14 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\OpenApi;
 use Dedoc\Scramble\Support\Generator\SecurityScheme;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -53,10 +55,13 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Document the API as authenticated with Sanctum bearer tokens.
+     * Publish the API docs to everyone and document the API as
+     * authenticated with Sanctum bearer tokens.
      */
     protected function configureApiDocs(): void
     {
+        Gate::define('viewApiDocs', fn (?User $user): bool => true);
+
         Scramble::configure()
             ->withDocumentTransformers(function (OpenApi $openApi): void {
                 $openApi->secure(SecurityScheme::http('bearer'));
