@@ -83,7 +83,7 @@ Rules: money is always **integer minor units** (`*_cents`, i.e. THB satang: ฿1
 | Frontend | Inertia v3 + React 19 + TypeScript, Vite |
 | Styling / UI | Tailwind CSS v4; **custom UI component kit modeled on shadcn/ui** in `resources/js/components/ui` (Button, Input, Select, Dialog, Table, Card, Badge, Toast, …) built with `cn()` from `resources/js/lib/utils.ts` and CSS-variable theme tokens |
 | Routing in JS | Laravel Wayfinder (`@/actions`, `@/routes`) |
-| Auth | Session auth for web; Google OAuth via Laravel Socialite (`laravel/socialite`, approved); Sanctum for the API |
+| Auth | Session auth for web via Laravel Fortify (`laravel/fortify`, approved: login, registration, password reset, email verification); Google OAuth via Laravel Socialite (`laravel/socialite`, approved); Sanctum for the API |
 | Charts | Highcharts (approved) for the admin dashboard and sales report, wrapped in shared React chart components themed from the UI kit tokens |
 | Payments | 2C2P Payment Gateway (sandbox) via its hosted payment page: Payment Token API → redirect → backend notification (webhook) → Payment Inquiry to confirm. Called with the Laravel HTTP client; JWT payloads signed/verified with HMAC-SHA256 using the merchant secret |
 | Email | Laravel Notifications / Mailables, queued; order placed, order status changed, welcome, password reset |
@@ -169,7 +169,7 @@ A change is done when:
 
 ## 9. Open Questions / Pending Approvals
 
-Decided: `laravel/socialite` (Google OAuth) and Highcharts (charts) are approved dependencies; payments use the 2C2P sandbox (no new Composer package — Laravel HTTP client + HMAC-SHA256 JWT). Currency is THB; unpaid orders expire after 30 minutes.
+Decided: `laravel/fortify` (auth backend), `laravel/socialite` (Google OAuth) and Highcharts (charts) are approved dependencies; payments use the 2C2P sandbox (no new Composer package — Laravel HTTP client + HMAC-SHA256 JWT). Currency is THB; unpaid orders expire after 30 minutes.
 
 - Redis client on Laravel Cloud (`phpredis` expected) and whether to switch local dev to Redis.
 - Highcharts licence: free for non-commercial use; a commercial licence is needed if this ships as a commercial product.
