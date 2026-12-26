@@ -14,6 +14,7 @@ Before planning or editing, check every row for a glob matching the file's path 
 | database/migrations/**            | .ai/rules/migrations.md    |
 | app/Models/**                     | .ai/rules/models.md        |
 | app/Notifications/**              | .ai/rules/notifications.md |
+| resources/js/pages/admin/**       | .ai/rules/pages-admin.md   |
 | resources/js/pages/**             | .ai/rules/pages.md         |
 | app/Services/Payments/**          | .ai/rules/payments.md      |
 | tests/**                          | .ai/rules/tests.md         |

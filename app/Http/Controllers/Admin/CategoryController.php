@@ -26,18 +26,7 @@ class CategoryController extends Controller
     {
         Gate::authorize('viewAny', Category::class);
 
-        return Inertia::render('admin/categories/index', [
-            'categories' => array_map(fn (array $row): array => [
-                'id' => $row['category']->id,
-                'name' => $row['category']->name,
-                'depth' => $row['depth'],
-                'slug' => $row['category']->slug,
-                'is_active' => $row['category']->is_active,
-                'position' => $row['category']->position,
-                'products_count' => (int) $row['category']->products_count,
-                'children_count' => (int) $row['category']->children_count,
-            ], $this->listCategoryTree->handle()),
-        ]);
+        return $this->renderIndex();
     }
 
     /**
@@ -47,9 +36,7 @@ class CategoryController extends Controller
     {
         Gate::authorize('create', Category::class);
 
-        return Inertia::render('admin/categories/create', [
-            'parents' => $this->parentOptions(),
-        ]);
+        return $this->renderIndex('create');
     }
 
     /**
@@ -69,10 +56,7 @@ class CategoryController extends Controller
     {
         Gate::authorize('update', $category);
 
-        return Inertia::render('admin/categories/edit', [
-            'category' => $category->only(['id', 'parent_id', 'name', 'slug', 'is_active', 'position']),
-            'parents' => $this->parentOptions($category),
-        ]);
+        return $this->renderIndex('edit', $category);
     }
 
     /**
@@ -99,6 +83,30 @@ class CategoryController extends Controller
         }
 
         return to_route('admin.categories.index')->with('status', __('Category deleted.'));
+    }
+
+    /**
+     * Render the list, with the create or edit form open over it if given.
+     *
+     * @param  'create'|'edit'|null  $form
+     */
+    protected function renderIndex(?string $form = null, ?Category $category = null): Response
+    {
+        return Inertia::render('admin/categories/index', [
+            'form' => $form,
+            'category' => $category?->only(['id', 'parent_id', 'name', 'slug', 'is_active', 'position']),
+            'parents' => $form === null ? [] : $this->parentOptions($category),
+            'categories' => array_map(fn (array $row): array => [
+                'id' => $row['category']->id,
+                'name' => $row['category']->name,
+                'depth' => $row['depth'],
+                'slug' => $row['category']->slug,
+                'is_active' => $row['category']->is_active,
+                'position' => $row['category']->position,
+                'products_count' => (int) $row['category']->products_count,
+                'children_count' => (int) $row['category']->children_count,
+            ], $this->listCategoryTree->handle()),
+        ]);
     }
 
     /**

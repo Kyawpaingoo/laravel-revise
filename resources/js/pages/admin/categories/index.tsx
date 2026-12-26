@@ -1,6 +1,8 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
+import CategoryForm from '@/components/admin/category-form';
+import FormSheet from '@/components/admin/form-sheet';
 import ConfirmDialog from '@/components/confirm-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -14,13 +16,31 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import AdminLayout from '@/layouts/admin-layout';
-import { create, destroy, edit } from '@/routes/admin/categories';
-import type { CategoryListItem } from '@/types';
+import {
+    create,
+    destroy,
+    edit,
+    index,
+    store,
+    update,
+} from '@/routes/admin/categories';
+import type {
+    CategoryFormData,
+    CategoryListItem,
+    CategoryOption,
+} from '@/types';
 
 export default function CategoriesIndex({
     categories,
+    form,
+    category,
+    parents,
 }: {
     categories: CategoryListItem[];
+    /** The form open over the list, if any. */
+    form: 'create' | 'edit' | null;
+    category: CategoryFormData | null;
+    parents: CategoryOption[];
 }) {
     const [categoryToDelete, setCategoryToDelete] =
         useState<CategoryListItem | null>(null);
@@ -40,16 +60,23 @@ export default function CategoriesIndex({
         });
     }
 
+    const formTitle = category ? `Edit ${category.name}` : 'New category';
+
     return (
         <>
-            <Head title="Categories" />
+            <Head title={form === null ? 'Categories' : formTitle} />
 
             <div className="flex flex-col gap-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <h1 className="text-2xl font-semibold tracking-tight">
                         Categories
                     </h1>
-                    <Link href={create()} className={buttonVariants()}>
+                    <Link
+                        href={create()}
+                        preserveState
+                        preserveScroll
+                        className={buttonVariants()}
+                    >
                         New category
                     </Link>
                 </div>
@@ -117,6 +144,8 @@ export default function CategoriesIndex({
                                             <div className="flex justify-end gap-2">
                                                 <Link
                                                     href={edit(category.id)}
+                                                    preserveState
+                                                    preserveScroll
                                                     aria-label={`Edit ${category.name}`}
                                                     className={buttonVariants({
                                                         variant: 'outline',
@@ -146,6 +175,20 @@ export default function CategoriesIndex({
                     </Card>
                 )}
             </div>
+
+            <FormSheet
+                open={form !== null}
+                closeUrl={index.url()}
+                title={formTitle}
+            >
+                <CategoryForm
+                    key={category?.id ?? 'new'}
+                    {...(category ? update.form(category.id) : store.form())}
+                    category={category ?? undefined}
+                    parents={parents}
+                    submitLabel={category ? 'Save changes' : 'Create category'}
+                />
+            </FormSheet>
 
             <ConfirmDialog
                 open={categoryToDelete !== null}

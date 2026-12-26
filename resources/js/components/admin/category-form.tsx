@@ -1,16 +1,19 @@
-import { Form, Link } from '@inertiajs/react';
+import { Form } from '@inertiajs/react';
 import type { ComponentProps } from 'react';
+import {
+    useFormSheet,
+    useUnsavedChanges,
+} from '@/components/admin/form-sheet-context';
 import InputError from '@/components/input-error';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
-import { index } from '@/routes/admin/categories';
 import type { CategoryFormData, CategoryOption } from '@/types';
 
-/** The fields shared by the create and edit category pages. */
+/** The fields shared by the create and edit category sheets. */
 export default function CategoryForm({
     action,
     method,
@@ -22,15 +25,19 @@ export default function CategoryForm({
     parents: CategoryOption[];
     submitLabel: string;
 }) {
+    const { requestClose } = useFormSheet();
+
     return (
         <Form
             action={action}
             method={method}
             disableWhileProcessing
-            className="flex max-w-xl flex-col gap-5"
+            className="flex flex-col gap-5"
         >
-            {({ processing, errors }) => (
+            {({ processing, errors, isDirty }) => (
                 <>
+                    <UnsavedChanges when={isDirty} />
+
                     <div className="grid gap-2">
                         <Label htmlFor="name">Name</Label>
                         <Input
@@ -126,15 +133,19 @@ export default function CategoryForm({
                             {processing && <Spinner />}
                             {submitLabel}
                         </Button>
-                        <Link
-                            href={index()}
-                            className={buttonVariants({ variant: 'outline' })}
-                        >
+                        <Button variant="outline" onClick={requestClose}>
                             Cancel
-                        </Link>
+                        </Button>
                     </div>
                 </>
             )}
         </Form>
     );
+}
+
+/** <Form> only exposes its state to its children, where hooks cannot run. */
+function UnsavedChanges({ when }: { when: boolean }) {
+    useUnsavedChanges(when);
+
+    return null;
 }

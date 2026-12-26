@@ -1,8 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
+import AdminNotices from '@/components/admin/admin-notices';
 import AppLogo from '@/components/app-logo';
-import FlashMessages from '@/components/flash-messages';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import UserMenu from '@/components/user-menu';
 import { cn } from '@/lib/utils';
 import { home } from '@/routes';
@@ -50,7 +49,7 @@ function NavigationLinks({ currentPath }: { currentPath: string }) {
 }
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
-    const { name, auth, flash } = usePage().props;
+    const { name, auth } = usePage().props;
     const { url } = usePage();
     const currentPath = url.split('?')[0];
 
@@ -100,14 +99,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                 </nav>
                 <main className="flex-1 p-4 sm:p-6">
                     <div className="mb-6 grid gap-3 empty:hidden">
-                        <FlashMessages />
-                        {flash.status && (
-                            <Alert variant="success">
-                                <AlertDescription>
-                                    {flash.status}
-                                </AlertDescription>
-                            </Alert>
-                        )}
+                        <AdminNotices />
                     </div>
                     {children}
                 </main>

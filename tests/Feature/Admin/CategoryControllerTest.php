@@ -81,7 +81,10 @@ describe('create', function () {
             ->get(route('admin.categories.create'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('admin/categories/create')
+                ->component('admin/categories/index')
+                ->where('form', 'create')
+                ->where('category', null)
+                ->has('categories', 2)
                 ->where('parents', [
                     ['id' => $parent->id, 'name' => 'Shoes', 'depth' => 0],
                     ['id' => $child->id, 'name' => 'Boots', 'depth' => 1],
@@ -167,7 +170,9 @@ describe('edit', function () {
             ->get(route('admin.categories.edit', $category))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('admin/categories/edit')
+                ->component('admin/categories/index')
+                ->where('form', 'edit')
+                ->has('categories', 5)
                 ->where('category', [
                     'id' => $category->id,
                     'parent_id' => $root->id,
