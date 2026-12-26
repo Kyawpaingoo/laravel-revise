@@ -1,69 +1,77 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
+import ProductGrid from '@/components/shop/product-grid';
 import { buttonVariants } from '@/components/ui/button';
-import {
-    Card,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
 import ShopLayout from '@/layouts/shop-layout';
-import { register } from '@/routes';
+import { index } from '@/routes/products';
+import type { StoreCategory, StoreProductListItem } from '@/types';
 
-const highlights = [
-    {
-        title: 'Curated catalog',
-        description:
-            'Browse products by category and pick the variant you want.',
-    },
-    {
-        title: 'Simple checkout',
-        description:
-            'Pay securely online and track every order from your account.',
-    },
-    {
-        title: 'Sign in your way',
-        description: 'Use your Google account or an email and password.',
-    },
-];
-
-export default function Home() {
-    const { name, auth } = usePage().props;
+export default function Home({
+    categories,
+    products,
+}: {
+    categories: StoreCategory[];
+    products: StoreProductListItem[];
+}) {
+    const { name } = usePage().props;
 
     return (
         <>
             <Head title="Shop" />
 
-            <section className="flex flex-col items-start gap-6 rounded-xl border bg-muted px-6 py-16 sm:px-12">
-                <h1 className="max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">
-                    Welcome to {name}
-                </h1>
-                <p className="max-w-xl text-lg text-muted-foreground">
-                    Our catalog is on its way. Create an account now so you are
-                    ready to shop when it opens.
-                </p>
-                {!auth.user && (
+            <div className="flex flex-col gap-12">
+                <section className="flex flex-col items-start gap-6 rounded-xl border bg-muted px-6 py-16 sm:px-12">
+                    <h1 className="max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">
+                        Welcome to {name}
+                    </h1>
+                    <p className="max-w-xl text-lg text-muted-foreground">
+                        Browse the catalog and pick the variant that suits you.
+                    </p>
                     <Link
-                        href={register()}
+                        href={index()}
                         className={buttonVariants({ size: 'lg' })}
                     >
-                        Create an account
+                        Shop all products
                     </Link>
-                )}
-            </section>
+                </section>
 
-            <section className="mt-10 grid gap-6 md:grid-cols-3">
-                {highlights.map((highlight) => (
-                    <Card key={highlight.title}>
-                        <CardHeader>
-                            <CardTitle>{highlight.title}</CardTitle>
-                            <CardDescription>
-                                {highlight.description}
-                            </CardDescription>
-                        </CardHeader>
-                    </Card>
-                ))}
-            </section>
+                {categories.length > 0 && (
+                    <section className="grid gap-4">
+                        <h2 className="text-xl font-semibold tracking-tight">
+                            Shop by category
+                        </h2>
+                        <ul className="flex flex-wrap gap-2">
+                            {categories.map((category) => (
+                                <li key={category.id}>
+                                    <Link
+                                        href={index({
+                                            query: { category: category.slug },
+                                        })}
+                                        className={buttonVariants({
+                                            variant: 'outline',
+                                        })}
+                                    >
+                                        {category.name}
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
+
+                <section className="grid gap-4">
+                    <h2 className="text-xl font-semibold tracking-tight">
+                        New arrivals
+                    </h2>
+                    {products.length > 0 ? (
+                        <ProductGrid products={products} />
+                    ) : (
+                        <p className="text-muted-foreground">
+                            There are no products yet. Check back soon.
+                        </p>
+                    )}
+                </section>
+            </div>
         </>
     );
 }

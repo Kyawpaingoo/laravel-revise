@@ -1,4 +1,4 @@
-import { Head, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import {
     Card,
@@ -7,13 +7,12 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { buttonVariants } from '@/components/ui/button';
 import AdminLayout from '@/layouts/admin-layout';
+import { index as categoriesIndex } from '@/routes/admin/categories';
+import { index as productsIndex } from '@/routes/admin/products';
 
 const upcomingSections = [
-    {
-        title: 'Catalog',
-        description: 'Products, categories, variants and SKUs.',
-    },
     {
         title: 'Orders',
         description: 'Order list, status updates and payments.',
@@ -39,6 +38,34 @@ export default function Dashboard() {
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-3">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Catalog</CardTitle>
+                            <CardDescription>
+                                Products, categories, variants and SKUs.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="flex flex-wrap gap-2">
+                            <Link
+                                href={productsIndex()}
+                                className={buttonVariants({
+                                    variant: 'outline',
+                                    size: 'sm',
+                                })}
+                            >
+                                Products
+                            </Link>
+                            <Link
+                                href={categoriesIndex()}
+                                className={buttonVariants({
+                                    variant: 'outline',
+                                    size: 'sm',
+                                })}
+                            >
+                                Categories
+                            </Link>
+                        </CardContent>
+                    </Card>
                     {upcomingSections.map((section) => (
                         <Card key={section.title}>
                             <CardHeader>

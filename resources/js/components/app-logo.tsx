@@ -2,9 +2,12 @@ import { cn } from '@/lib/utils';
 
 export default function AppLogo({
     name,
+    compact = false,
     className,
 }: {
     name: string;
+    /** Show only the icon on small screens. */
+    compact?: boolean;
     className?: string;
 }) {
     return (
@@ -30,7 +33,7 @@ export default function AppLogo({
                     <path d="M16 10a4 4 0 0 1-8 0" />
                 </svg>
             </span>
-            <span>{name}</span>
+            <span className={cn(compact && 'max-sm:hidden')}>{name}</span>
         </span>
     );
 }

@@ -5,6 +5,7 @@ import FlashMessages from '@/components/flash-messages';
 import { buttonVariants } from '@/components/ui/button';
 import UserMenu from '@/components/user-menu';
 import { home, login, register } from '@/routes';
+import { index as productsIndex } from '@/routes/products';
 
 export default function ShopLayout({ children }: { children: ReactNode }) {
     const { name, auth } = usePage().props;
@@ -13,11 +14,27 @@ export default function ShopLayout({ children }: { children: ReactNode }) {
         <div className="flex min-h-screen flex-col">
             <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
                 <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-                    <Link href={home()} aria-label={`${name} home`}>
-                        <AppLogo name={name} />
-                    </Link>
+                    <div className="flex items-center gap-2 sm:gap-6">
+                        <Link href={home()} aria-label={`${name} home`}>
+                            <AppLogo name={name} compact />
+                        </Link>
+                        <nav aria-label="Store">
+                            <Link
+                                href={productsIndex()}
+                                className={buttonVariants({
+                                    variant: 'ghost',
+                                    size: 'sm',
+                                })}
+                            >
+                                Products
+                            </Link>
+                        </nav>
+                    </div>
 
-                    <nav className="flex items-center gap-2">
+                    <nav
+                        aria-label="Account"
+                        className="flex items-center gap-2"
+                    >
                         {auth.user ? (
                             <UserMenu
                                 user={auth.user}
