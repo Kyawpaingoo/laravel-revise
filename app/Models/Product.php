@@ -3,8 +3,12 @@
 namespace App\Models;
 
 use App\Enums\ProductStatus;
+use App\Observers\CatalogObserver;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -28,6 +32,7 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, ProductOption> $options
  * @property-read Collection<int, Sku> $skus
  */
+#[ObservedBy(CatalogObserver::class)]
 #[Fillable(['category_id', 'name', 'slug', 'description', 'status'])]
 class Product extends Model
 {
@@ -93,5 +98,30 @@ class Product extends Model
     public function skus(): HasMany
     {
         return $this->hasMany(Sku::class)->orderBy('id');
+    }
+
+    /**
+     * Get the SKUs that customers can see and buy.
+     *
+     * @return HasMany<Sku, $this>
+     */
+    public function activeSkus(): HasMany
+    {
+        return $this->skus()->where('is_active', true);
+    }
+
+    /**
+     * Limit to products customers can see: active, with an active SKU, and in
+     * one of the given categories.
+     *
+     * @param  Builder<Product>  $query
+     * @param  list<int>  $categoryIds
+     */
+    #[Scope]
+    protected function visibleIn(Builder $query, array $categoryIds): void
+    {
+        $query->where('status', ProductStatus::Active)
+            ->whereIn('category_id', $categoryIds)
+            ->whereHas('activeSkus');
     }
 }

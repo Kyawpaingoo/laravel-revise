@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Observers\CatalogObserver;
 use Database\Factories\SkuFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -24,6 +26,7 @@ use Illuminate\Support\Carbon;
  * @property-read Product $product
  * @property-read Collection<int, ProductOptionValue> $optionValues
  */
+#[ObservedBy(CatalogObserver::class)]
 #[Fillable(['code', 'price_cents', 'compare_at_price_cents', 'stock', 'is_active'])]
 class Sku extends Model
 {

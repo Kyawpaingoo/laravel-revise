@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Observers\CatalogObserver;
 use Database\Factories\ProductOptionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -21,6 +23,7 @@ use Illuminate\Support\Carbon;
  * @property-read Product $product
  * @property-read Collection<int, ProductOptionValue> $values
  */
+#[ObservedBy(CatalogObserver::class)]
 #[Fillable(['name', 'position'])]
 class ProductOption extends Model
 {

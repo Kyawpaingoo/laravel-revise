@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Observers\CatalogObserver;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -24,6 +26,7 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, Category> $children
  * @property-read Collection<int, Product> $products
  */
+#[ObservedBy(CatalogObserver::class)]
 #[Fillable(['parent_id', 'name', 'slug', 'is_active', 'position'])]
 class Category extends Model
 {
