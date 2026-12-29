@@ -81,6 +81,19 @@ return [
             'replace_placeholders' => true,
         ],
 
+        'orders' => [
+            'driver' => 'stack',
+            'channels' => explode(',', (string) env('LOG_ORDERS_STACK', 'orders_file')),
+            'ignore_exceptions' => false,
+        ],
+
+        'orders_file' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/orders.log'),
+            'level' => env('LOG_LEVEL', 'debug'),
+            'replace_placeholders' => true,
+        ],
+
         'slack' => [
             'driver' => 'slack',
             'url' => env('LOG_SLACK_WEBHOOK_URL'),

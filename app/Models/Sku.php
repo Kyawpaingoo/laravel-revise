@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ProductStatus;
 use App\Observers\CatalogObserver;
 use Database\Factories\SkuFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -77,5 +78,38 @@ class Sku extends Model
     public function optionValues(): BelongsToMany
     {
         return $this->belongsToMany(ProductOptionValue::class, 'sku_option_value');
+    }
+
+    /**
+     * Determine whether customers can buy the SKU, whatever its stock.
+     *
+     * Follows the same rules as the product page.
+     *
+     * @param  list<int>  $visibleCategoryIds
+     */
+    public function isPurchasableIn(array $visibleCategoryIds): bool
+    {
+        return $this->is_active
+            && ! $this->product->trashed()
+            && $this->product->status === ProductStatus::Active
+            && in_array($this->product->category_id, $visibleCategoryIds, true);
+    }
+
+    /**
+     * Get the option values with their option names, in display order.
+     *
+     * @return list<array{name: string, value: string}>
+     */
+    public function optionLabels(): array
+    {
+        return array_values($this->optionValues
+            ->sortBy([
+                fn (ProductOptionValue $a, ProductOptionValue $b): int => $a->option->position <=> $b->option->position,
+                fn (ProductOptionValue $a, ProductOptionValue $b): int => $a->option->id <=> $b->option->id,
+            ])
+            ->map(fn (ProductOptionValue $value): array => [
+                'name' => $value->option->name,
+                'value' => $value->value,
+            ])->all());
     }
 }

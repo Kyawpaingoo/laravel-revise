@@ -46,3 +46,84 @@ export type StoreProductDetail = {
     options: StoreProductOption[];
     skus: StoreSku[];
 };
+
+/** An option and the chosen value, e.g. Size: M. */
+export type OptionLabel = { name: string; value: string };
+
+export type CartLine = {
+    sku_id: number;
+    product_name: string;
+    product_slug: string;
+    image_url: string | null;
+    option_labels: OptionLabel[];
+    unit_price_cents: number;
+    quantity: number;
+    /** The most that can be bought now; 0 when out of stock or not for sale. */
+    max_quantity: number;
+    line_total_cents: number;
+    is_available: boolean;
+};
+
+export type CartContents = {
+    lines: CartLine[];
+    subtotal_cents: number;
+    shipping_cents: number;
+    total_cents: number;
+    can_checkout: boolean;
+};
+
+export type ShippingAddress = {
+    name: string;
+    phone: string;
+    line1: string;
+    line2: string | null;
+    city: string;
+    state: string;
+    postal_code: string;
+    country: string;
+};
+
+export type SavedAddress = ShippingAddress & { id: number };
+
+export type OrderStatus =
+    | 'pending_payment'
+    | 'paid'
+    | 'processing'
+    | 'shipped'
+    | 'delivered'
+    | 'cancelled'
+    | 'expired';
+
+export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'expired';
+
+export type OrderListItem = {
+    number: string;
+    status: OrderStatus;
+    total_cents: number;
+    units_count: number;
+    placed_at: string;
+};
+
+export type OrderItem = {
+    id: number;
+    product_name: string;
+    sku_code: string;
+    option_labels: OptionLabel[];
+    unit_price_cents: number;
+    quantity: number;
+    line_total_cents: number;
+};
+
+export type OrderDetail = {
+    number: string;
+    status: OrderStatus;
+    payment_status: PaymentStatus | null;
+    is_payable: boolean;
+    subtotal_cents: number;
+    shipping_cents: number;
+    total_cents: number;
+    shipping_address: ShippingAddress;
+    placed_at: string;
+    expires_at: string;
+    items: OrderItem[];
+};

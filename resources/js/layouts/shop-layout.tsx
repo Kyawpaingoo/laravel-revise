@@ -2,13 +2,15 @@ import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import AppLogo from '@/components/app-logo';
 import FlashMessages from '@/components/flash-messages';
+import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import UserMenu from '@/components/user-menu';
 import { home, login, register } from '@/routes';
+import { show as cartShow } from '@/routes/cart';
 import { index as productsIndex } from '@/routes/products';
 
 export default function ShopLayout({ children }: { children: ReactNode }) {
-    const { name, auth } = usePage().props;
+    const { name, auth, cart } = usePage().props;
 
     return (
         <div className="flex min-h-screen flex-col">
@@ -35,6 +37,21 @@ export default function ShopLayout({ children }: { children: ReactNode }) {
                         aria-label="Account"
                         className="flex items-center gap-2"
                     >
+                        <Link
+                            href={cartShow()}
+                            aria-label={`Cart, ${cart.count} items`}
+                            className={buttonVariants({
+                                variant: 'ghost',
+                                size: 'sm',
+                            })}
+                        >
+                            Cart
+                            {cart.count > 0 && (
+                                <Badge className="tabular-nums">
+                                    {cart.count}
+                                </Badge>
+                            )}
+                        </Link>
                         {auth.user ? (
                             <UserMenu
                                 user={auth.user}

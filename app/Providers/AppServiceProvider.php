@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Services\Payments\PaymentGateway;
+use App\Services\Payments\TwoC2PGateway;
 use Carbon\CarbonImmutable;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\OpenApi;
@@ -21,7 +23,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(PaymentGateway::class, fn (): TwoC2PGateway => new TwoC2PGateway(
+            merchantId: (string) config('services.twoc2p.merchant_id'),
+            secretKey: (string) config('services.twoc2p.secret_key'),
+            baseUrl: config()->string('services.twoc2p.base_url'),
+            currency: config()->string('services.twoc2p.currency'),
+            timezone: config()->string('services.twoc2p.timezone'),
+        ));
     }
 
     /**

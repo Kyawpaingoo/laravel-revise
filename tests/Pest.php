@@ -1,6 +1,10 @@
 <?php
 
+use App\Models\Product;
+use App\Models\Sku;
+use App\Services\Payments\JsonWebToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 /*
@@ -44,7 +48,36 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * Create a SKU of a visible product, so that customers can buy it.
+ *
+ * @param  array<string, mixed>  $attributes
+ */
+function sellableSku(array $attributes = []): Sku
 {
-    // ..
+    return Sku::factory()->for(Product::factory()->active())->create($attributes);
+}
+
+function configureTwoC2P(): void
+{
+    config([
+        'services.twoc2p.merchant_id' => 'JT01',
+        'services.twoc2p.secret_key' => 'test-secret',
+        'services.twoc2p.base_url' => 'https://2c2p.test/payment/4.3',
+    ]);
+}
+
+/**
+ * Answer 2C2P requests with signed claims by endpoint, and refuse any other request.
+ *
+ * @param  array<string, array<string, mixed>>  $responses
+ */
+function fakeTwoC2P(array $responses): void
+{
+    Http::preventStrayRequests();
+    Http::fake(collect($responses)->mapWithKeys(fn (array $claims, string $endpoint): array => [
+        "https://2c2p.test/payment/4.3/{$endpoint}" => Http::response([
+            'payload' => (new JsonWebToken('test-secret'))->encode($claims),
+        ]),
+    ])->all());
 }

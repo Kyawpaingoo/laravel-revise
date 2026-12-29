@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Services\CartStorage;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -54,6 +55,9 @@ class HandleInertiaRequests extends Middleware
                 'can' => [
                     'accessAdmin' => $user?->can('access-admin') ?? false,
                 ],
+            ],
+            'cart' => [
+                'count' => fn (): int => app(CartStorage::class)->count($user),
             ],
             'flash' => [
                 'status' => fn (): ?string => $request->session()->get('status'),
