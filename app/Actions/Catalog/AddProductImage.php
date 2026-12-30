@@ -23,12 +23,16 @@ class AddProductImage
      *
      * The product row is locked while counting, so parallel uploads cannot
      * exceed the limit. The file is removed again when no image is created.
+     * Browsers may cache it for good, because every upload gets a new name.
      *
      * @throws ValidationException
      */
     public function handle(Product $product, UploadedFile $file): ProductImage
     {
-        $path = $file->store('products/'.$product->id, ['disk' => ProductImage::disk()]);
+        $path = $file->store('products/'.$product->id, [
+            'disk' => ProductImage::disk(),
+            'CacheControl' => 'public, max-age=31536000, immutable',
+        ]);
 
         if ($path === false) {
             throw new RuntimeException('The product image could not be stored.');

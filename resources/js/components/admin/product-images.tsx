@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { shrinkImage } from '@/lib/shrink-image';
 import { destroy, reorder, store } from '@/routes/admin/products/images';
 import type { ProductDetail, ProductImage } from '@/types';
 
@@ -34,16 +35,16 @@ type UploadError = {
     message: string;
 };
 
-function validateFile(file: File): string | null {
-    if (!ACCEPTED_TYPES.includes(file.type)) {
-        return 'The image must be a JPG, PNG or WebP file.';
-    }
+function validateType(file: File): string | null {
+    return ACCEPTED_TYPES.includes(file.type)
+        ? null
+        : 'The image must be a JPG, PNG or WebP file.';
+}
 
-    if (file.size > MAX_FILE_BYTES) {
-        return 'The image must not be larger than 2 MB.';
-    }
-
-    return null;
+function validateSize(file: File): string | null {
+    return file.size > MAX_FILE_BYTES
+        ? 'The image must not be larger than 2 MB.'
+        : null;
 }
 
 /**
@@ -120,18 +121,29 @@ export default function ProductImages({ product }: { product: ProductDetail }) {
                 current: index + 1,
                 total: files.length,
             };
-            let error = validateFile(file);
+            let error = validateType(file);
 
             if (error === null && remainingSlots <= 0) {
                 error = `A product can have at most ${MAX_IMAGES} images.`;
             }
 
             if (error === null) {
-                hasSentRequest = true;
                 setUpload({ ...progress, percentage: 0 });
-                error = await uploadFile(product.id, file, (percentage) =>
-                    setUpload({ ...progress, percentage }),
-                );
+
+                const image = await shrinkImage(file);
+
+                if (!isMounted.current) {
+                    return;
+                }
+
+                error = validateSize(image);
+
+                if (error === null) {
+                    hasSentRequest = true;
+                    error = await uploadFile(product.id, image, (percentage) =>
+                        setUpload({ ...progress, percentage }),
+                    );
+                }
 
                 if (!isMounted.current) {
                     return;
@@ -150,6 +162,8 @@ export default function ProductImages({ product }: { product: ProductDetail }) {
         }
 
         if (!hasSentRequest) {
+            setUpload(null);
+
             return;
         }
 

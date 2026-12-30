@@ -36,7 +36,11 @@ export default function ProductShow({
             <Breadcrumb product={product} />
 
             <div className="grid gap-8 md:grid-cols-2 lg:gap-12">
-                <ProductGallery name={product.name} images={product.images} />
+                <ProductGallery
+                    key={product.id}
+                    name={product.name}
+                    images={product.images}
+                />
 
                 <div className="flex min-w-0 flex-col gap-6">
                     <div className="grid gap-3">

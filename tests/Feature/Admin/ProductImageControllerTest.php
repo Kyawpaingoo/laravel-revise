@@ -86,6 +86,7 @@ describe('store', function () {
         expect($commands)->toHaveCount(1)
             ->and($commands[0]->getName())->toBe('PutObject')
             ->and($commands[0]['Key'])->toBe($image->path)
+            ->and($commands[0]['CacheControl'])->toBe('public, max-age=31536000, immutable')
             ->and($commands[0]['ACL'])->not->toBe('public-read')
             ->and($image->url())->toBe("https://images.example.com/{$image->path}");
     });
