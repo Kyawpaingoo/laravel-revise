@@ -7,7 +7,11 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Queue\Attributes\Backoff;
+use Illuminate\Queue\Attributes\Tries;
 
+#[Tries(5)]
+#[Backoff([30, 60, 300, 900])]
 class OrderConfirmation extends Notification implements ShouldQueue
 {
     use Queueable;

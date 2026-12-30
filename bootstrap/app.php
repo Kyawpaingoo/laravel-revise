@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AddLogContext;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -17,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
         then: fn () => Route::group([], __DIR__.'/../routes/payments.php'),
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append(AddLogContext::class);
+
         $middleware->web(append: [
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,

@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
-    Storage::fake(ProductImage::DISK);
+    Storage::fake(ProductImage::disk());
 });
 
 describe('store', function () {
@@ -21,7 +21,7 @@ describe('store', function () {
         ])->assertRedirect(route('login'));
 
         $this->assertDatabaseEmpty('product_images');
-        Storage::disk(ProductImage::DISK)->assertEmpty();
+        Storage::disk(ProductImage::disk())->assertEmpty();
     });
 
     it('forbids customers', function () {
@@ -33,7 +33,7 @@ describe('store', function () {
             ])->assertForbidden();
 
         $this->assertDatabaseEmpty('product_images');
-        Storage::disk(ProductImage::DISK)->assertEmpty();
+        Storage::disk(ProductImage::disk())->assertEmpty();
     });
 
     it('stores the file and appends it after the last position', function () {
@@ -52,7 +52,7 @@ describe('store', function () {
             'path' => "products/{$product->id}/{$file->hashName()}",
             'position' => 5,
         ]);
-        Storage::disk(ProductImage::DISK)->assertExists("products/{$product->id}/{$file->hashName()}");
+        Storage::disk(ProductImage::disk())->assertExists("products/{$product->id}/{$file->hashName()}");
     });
 
     it('accepts every supported type and starts at position 0', function (string $name) {
@@ -75,7 +75,7 @@ describe('store', function () {
             ])->assertSessionHasErrors(['image' => $message]);
 
         $this->assertDatabaseEmpty('product_images');
-        Storage::disk(ProductImage::DISK)->assertEmpty();
+        Storage::disk(ProductImage::disk())->assertEmpty();
     })->with([
         'missing' => [null, 'The image field is required.'],
         'gif' => [fn () => UploadedFile::fake()->image('photo.gif'), 'The image must be a JPG, PNG or WebP file.'],
@@ -131,7 +131,7 @@ describe('store', function () {
             ])->assertSessionHasErrors(['image' => 'A product can have at most 10 images.']);
 
         expect($product->images()->count())->toBe(10);
-        Storage::disk(ProductImage::DISK)->assertCount("products/{$product->id}", 1);
+        Storage::disk(ProductImage::disk())->assertCount("products/{$product->id}", 1);
     });
 
     it('removes the file when the database write fails', function () {
@@ -144,7 +144,7 @@ describe('store', function () {
             ])->assertInternalServerError();
 
         $this->assertDatabaseEmpty('product_images');
-        expect(Storage::disk(ProductImage::DISK)->allFiles())->toBeEmpty();
+        expect(Storage::disk(ProductImage::disk())->allFiles())->toBeEmpty();
     });
 });
 
@@ -242,8 +242,8 @@ describe('destroy', function () {
 
     it('deletes the image and its file', function () {
         $image = ProductImage::factory()->create(['path' => 'products/1/shirt.jpg']);
-        Storage::disk(ProductImage::DISK)->put('products/1/shirt.jpg', 'contents');
-        Storage::disk(ProductImage::DISK)->put('products/1/other.jpg', 'contents');
+        Storage::disk(ProductImage::disk())->put('products/1/shirt.jpg', 'contents');
+        Storage::disk(ProductImage::disk())->put('products/1/other.jpg', 'contents');
 
         $this->actingAs(User::factory()->admin()->create())
             ->from(route('admin.products.edit', $image->product))
@@ -252,26 +252,26 @@ describe('destroy', function () {
             ->assertSessionHas('status', 'Image deleted.');
 
         $this->assertModelMissing($image);
-        Storage::disk(ProductImage::DISK)->assertMissing('products/1/shirt.jpg');
-        Storage::disk(ProductImage::DISK)->assertExists('products/1/other.jpg');
+        Storage::disk(ProductImage::disk())->assertMissing('products/1/shirt.jpg');
+        Storage::disk(ProductImage::disk())->assertExists('products/1/other.jpg');
     });
 
     it('returns 404 for an image of another product', function () {
         $product = Product::factory()->create();
         $image = ProductImage::factory()->create(['path' => 'products/1/shirt.jpg']);
-        Storage::disk(ProductImage::DISK)->put('products/1/shirt.jpg', 'contents');
+        Storage::disk(ProductImage::disk())->put('products/1/shirt.jpg', 'contents');
 
         $this->actingAs(User::factory()->admin()->create())
             ->delete(route('admin.products.images.destroy', [$product, $image]))
             ->assertNotFound();
 
         $this->assertModelExists($image);
-        Storage::disk(ProductImage::DISK)->assertExists('products/1/shirt.jpg');
+        Storage::disk(ProductImage::disk())->assertExists('products/1/shirt.jpg');
     });
 
     it('keeps the file when the transaction is rolled back', function () {
         $image = ProductImage::factory()->create(['path' => 'products/1/shirt.jpg']);
-        Storage::disk(ProductImage::DISK)->put('products/1/shirt.jpg', 'contents');
+        Storage::disk(ProductImage::disk())->put('products/1/shirt.jpg', 'contents');
 
         expect(fn () => DB::transaction(function () use ($image) {
             app(DeleteProductImage::class)->handle($image);
@@ -280,6 +280,6 @@ describe('destroy', function () {
         }))->toThrow(RuntimeException::class, 'Rolled back.');
 
         $this->assertDatabaseHas('product_images', ['id' => $image->id]);
-        Storage::disk(ProductImage::DISK)->assertExists('products/1/shirt.jpg');
+        Storage::disk(ProductImage::disk())->assertExists('products/1/shirt.jpg');
     });
 });

@@ -29,9 +29,12 @@ class ProductImage extends Model
     use HasFactory;
 
     /**
-     * The filesystem disk that stores product images.
+     * Get the name of the filesystem disk that stores product images.
      */
-    public const string DISK = 'public';
+    public static function disk(): string
+    {
+        return config()->string('shop.images_disk');
+    }
 
     /**
      * Get the attributes that should be cast.
@@ -60,6 +63,6 @@ class ProductImage extends Model
      */
     public function url(): string
     {
-        return Storage::disk(self::DISK)->url($this->path);
+        return Storage::disk(self::disk())->url($this->path);
     }
 }

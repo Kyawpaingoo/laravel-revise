@@ -23,7 +23,7 @@ class DeleteProductImage
             $image->delete();
 
             DB::afterCommit(function () use ($image): void {
-                Storage::disk(ProductImage::DISK)->delete($image->path);
+                Storage::disk(ProductImage::disk())->delete($image->path);
             });
         });
     }

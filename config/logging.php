@@ -81,9 +81,10 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Laravel Cloud wipes files on every deploy, so there it uses the log stream.
         'orders' => [
             'driver' => 'stack',
-            'channels' => explode(',', (string) env('LOG_ORDERS_STACK', 'orders_file')),
+            'channels' => explode(',', (string) env('LOG_ORDERS_STACK', laravel_cloud() ? env('LOG_CHANNEL', 'stderr') : 'orders_file')),
             'ignore_exceptions' => false,
         ],
 

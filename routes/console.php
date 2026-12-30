@@ -12,4 +12,5 @@ Artisan::command('inspire', function () {
 Schedule::call(fn (ExpireUnpaidOrders $expireUnpaidOrders): int => $expireUnpaidOrders->handle())
     ->name('orders:expire-unpaid')
     ->everyMinute()
-    ->withoutOverlapping(10);
+    ->withoutOverlapping(10)
+    ->onOneServer();

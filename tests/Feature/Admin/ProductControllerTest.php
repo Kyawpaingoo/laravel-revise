@@ -93,7 +93,7 @@ describe('index', function () {
                 'slug' => 'linen-shirt',
                 'status' => 'active',
                 'category_name' => 'Shirts',
-                'image_url' => Storage::disk(ProductImage::DISK)->url('products/first.jpg'),
+                'image_url' => Storage::disk(ProductImage::disk())->url('products/first.jpg'),
                 'skus_count' => 2,
                 'total_stock' => 7,
             ]])
@@ -347,8 +347,8 @@ describe('edit', function () {
                     'description' => 'Light and airy.',
                     'status' => 'active',
                     'images' => [
-                        ['id' => $firstImage->id, 'url' => Storage::disk(ProductImage::DISK)->url('products/a.jpg')],
-                        ['id' => $lastImage->id, 'url' => Storage::disk(ProductImage::DISK)->url('products/b.jpg')],
+                        ['id' => $firstImage->id, 'url' => Storage::disk(ProductImage::disk())->url('products/a.jpg')],
+                        ['id' => $lastImage->id, 'url' => Storage::disk(ProductImage::disk())->url('products/b.jpg')],
                     ],
                     'options' => [
                         ['id' => $size->id, 'name' => 'Size', 'values' => [
