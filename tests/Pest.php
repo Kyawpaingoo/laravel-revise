@@ -1,5 +1,10 @@
 <?php
 
+use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Sku;
 use App\Services\Payments\JsonWebToken;
@@ -80,4 +85,25 @@ function fakeTwoC2P(array $responses): void
             'payload' => (new JsonWebToken('test-secret'))->encode($claims),
         ]),
     ])->all());
+}
+
+/**
+ * Create an order in the given status, with one item and a payment.
+ *
+ * @param  array<string, mixed>  $order
+ * @param  array<string, mixed>  $item
+ */
+function orderWith(array $order = [], array $item = []): Order
+{
+    $total = $order['total_cents'] ?? 10000;
+    $order = Order::factory()->create(['subtotal_cents' => $total, 'total_cents' => $total, ...$order]);
+    $isPaid = in_array($order->status, OrderStatus::sales(), true);
+
+    OrderItem::factory()->for($order)->create(['unit_price_cents' => $total, 'line_total_cents' => $total, ...$item]);
+    Payment::factory()->for($order)->create([
+        'status' => $isPaid ? PaymentStatus::Paid : PaymentStatus::Pending,
+        'paid_at' => $isPaid ? now() : null,
+    ]);
+
+    return $order;
 }

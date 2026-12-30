@@ -6,12 +6,13 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Events\OrderStatusChanged;
 use App\Models\Order;
-use App\Models\Sku;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class CloseUnpaidOrder
 {
+    public function __construct(protected ReleaseStock $releaseStock) {}
+
     /**
      * Cancel or expire an order that was never paid and release its stock.
      *
@@ -31,21 +32,14 @@ class CloseUnpaidOrder
             $order->update(['status' => $status]);
             $order->payment?->update(['status' => $paymentStatus]);
 
-            $quantities = $order->items()->whereNotNull('sku_id')->pluck('quantity', 'sku_id');
-
-            Sku::query()
-                ->whereKey($quantities->keys())
-                ->orderBy('id')
-                ->lockForUpdate()
-                ->get()
-                ->each(fn (Sku $sku) => $sku->update(['stock' => $sku->stock + $quantities[$sku->id]]));
+            $quantities = $this->releaseStock->handle($order);
 
             OrderStatusChanged::dispatch($order);
 
             DB::afterCommit(fn () => Log::channel('orders')->info('Unpaid order closed, stock released.', [
                 'order_id' => $order->id,
                 'status' => $status->value,
-                'quantities' => $quantities->all(),
+                'quantities' => $quantities,
             ]));
 
             return true;

@@ -1,17 +1,17 @@
 import { Form, Head, Link, usePoll } from '@inertiajs/react';
 import type { ReactNode } from 'react';
-import OrderStatusBadge from '@/components/shop/order-status-badge';
-import OrderTotals from '@/components/shop/order-totals';
+import AddressLines from '@/components/address-lines';
+import OrderItems from '@/components/order-items';
+import OrderStatusBadge from '@/components/order-status-badge';
+import OrderTotals from '@/components/order-totals';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
 import ShopLayout from '@/layouts/shop-layout';
-import { formatOptions } from '@/lib/cart';
 import { formatDateTime, formatTime } from '@/lib/date';
-import { formatMoney } from '@/lib/money';
 import { index, payment } from '@/routes/orders';
-import type { OrderDetail, ShippingAddress } from '@/types';
+import type { OrderDetail } from '@/types';
 
 const POLL_INTERVAL_MS = 5000;
 
@@ -60,7 +60,7 @@ export default function OrderShow({
                         <CardTitle>Items</CardTitle>
                     </CardHeader>
                     <CardContent className="grid gap-6">
-                        <OrderItems order={order} />
+                        <OrderItems items={order.items} />
                         <OrderTotals
                             subtotalCents={order.subtotal_cents}
                             shippingCents={order.shipping_cents}
@@ -103,10 +103,14 @@ function StatusNotice({
     if (isClosed && order.payment_status === 'paid') {
         return (
             <Alert variant="destructive">
-                <AlertTitle>Your payment arrived too late</AlertTitle>
+                <AlertTitle>
+                    {order.status === 'expired'
+                        ? 'Your payment arrived too late'
+                        : 'This order was cancelled'}
+                </AlertTitle>
                 <AlertDescription>
-                    We received your payment after this order was closed. We
-                    will review it and contact you.
+                    We received your payment for this order. We will contact you
+                    about your refund.
                 </AlertDescription>
             </Alert>
         );
@@ -182,51 +186,5 @@ function PayForm({
                 </Button>
             )}
         </Form>
-    );
-}
-
-function OrderItems({ order }: { order: OrderDetail }) {
-    return (
-        <ul className="divide-y text-sm">
-            {order.items.map((item) => (
-                <li
-                    key={item.id}
-                    className="flex justify-between gap-4 py-3 first:pt-0"
-                >
-                    <div className="grid min-w-0 gap-1">
-                        <p className="font-medium break-words">
-                            {item.product_name}
-                        </p>
-                        {item.option_labels.length > 0 && (
-                            <p className="text-muted-foreground">
-                                {formatOptions(item.option_labels)}
-                            </p>
-                        )}
-                        <p className="text-muted-foreground tabular-nums">
-                            {formatMoney(item.unit_price_cents)} ×{' '}
-                            {item.quantity}
-                        </p>
-                    </div>
-                    <p className="tabular-nums">
-                        {formatMoney(item.line_total_cents)}
-                    </p>
-                </li>
-            ))}
-        </ul>
-    );
-}
-
-function AddressLines({ address }: { address: ShippingAddress }) {
-    return (
-        <address className="grid gap-1 text-sm break-words not-italic">
-            <span className="font-medium">{address.name}</span>
-            <span>{address.line1}</span>
-            {address.line2 && <span>{address.line2}</span>}
-            <span>
-                {address.city}, {address.state} {address.postal_code}
-            </span>
-            <span>{address.country}</span>
-            <span className="text-muted-foreground">{address.phone}</span>
-        </address>
     );
 }

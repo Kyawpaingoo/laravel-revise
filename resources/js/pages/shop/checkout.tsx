@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import InputError from '@/components/input-error';
 import AddressFields from '@/components/shop/address-fields';
-import OrderTotals from '@/components/shop/order-totals';
+import OrderTotals from '@/components/order-totals';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {

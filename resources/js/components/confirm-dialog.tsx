@@ -17,6 +17,7 @@ export default function ConfirmDialog({
     title,
     description,
     confirmLabel = 'Delete',
+    cancelLabel = 'Cancel',
     processing = false,
 }: {
     open: boolean;
@@ -25,6 +26,7 @@ export default function ConfirmDialog({
     title: string;
     description: string;
     confirmLabel?: string;
+    cancelLabel?: string;
     processing?: boolean;
 }) {
     const id = useId();
@@ -44,7 +46,7 @@ export default function ConfirmDialog({
             </DialogHeader>
             <DialogFooter>
                 <Button variant="outline" onClick={() => onOpenChange(false)}>
-                    Cancel
+                    {cancelLabel}
                 </Button>
                 <Button
                     variant="destructive"

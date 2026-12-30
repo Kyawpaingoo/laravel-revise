@@ -45,4 +45,21 @@ class UserPolicy
     {
         return $user->is($model);
     }
+
+    /**
+     * Determine whether the user can view the store's customers.
+     */
+    public function viewCustomers(User $user): bool
+    {
+        return $user->isAdmin();
+    }
+
+    /**
+     * Determine whether the user can view, deactivate and reactivate the
+     * customer. Admins are not customers, so nobody can lock them out.
+     */
+    public function manageCustomer(User $user, User $model): bool
+    {
+        return $user->isAdmin() && ! $model->isAdmin();
+    }
 }

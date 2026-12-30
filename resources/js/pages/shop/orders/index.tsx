@@ -1,6 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
-import OrderStatusBadge from '@/components/shop/order-status-badge';
+import OrderStatusBadge from '@/components/order-status-badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Pagination } from '@/components/ui/pagination';
 import {

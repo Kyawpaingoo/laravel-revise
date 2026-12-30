@@ -9,6 +9,19 @@ export function formatMoney(cents: number): string {
     return bahtFormatter.format(cents / 100);
 }
 
+const compactBahtFormatter = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'THB',
+    currencyDisplay: 'narrowSymbol',
+    notation: 'compact',
+    maximumFractionDigits: 1,
+});
+
+/** Format integer satang for tight spaces, e.g. 139050000 → "฿1.4M". */
+export function formatMoneyCompact(cents: number): string {
+    return compactBahtFormatter.format(cents / 100);
+}
+
 /** Format integer satang for a text input, e.g. 39050 → "390.50". */
 export function centsToInput(cents: number | null): string {
     if (cents === null) {

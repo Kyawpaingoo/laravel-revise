@@ -1,7 +1,7 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import CartLineRow from '@/components/shop/cart-line-row';
-import OrderTotals from '@/components/shop/order-totals';
+import OrderTotals from '@/components/order-totals';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
     Card,

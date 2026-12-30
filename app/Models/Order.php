@@ -3,9 +3,14 @@
 namespace App\Models;
 
 use App\Enums\OrderStatus;
+use App\Observers\OrderObserver;
+use App\Support\DateRange;
 use Carbon\CarbonImmutable;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -29,6 +34,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property-read Collection<int, OrderItem> $items
  * @property-read Payment|null $payment
  */
+#[ObservedBy(OrderObserver::class)]
 #[Fillable(['number', 'status', 'subtotal_cents', 'shipping_cents', 'total_cents', 'shipping_address', 'placed_at'])]
 class Order extends Model
 {
@@ -80,6 +86,28 @@ class Order extends Model
     public function payment(): HasOne
     {
         return $this->hasOne(Payment::class);
+    }
+
+    /**
+     * Only orders that count as sales. Unpaid and cancelled ones do not.
+     *
+     * @param  Builder<$this>  $query
+     */
+    #[Scope]
+    protected function sales(Builder $query): void
+    {
+        $query->whereIn('status', OrderStatus::sales());
+    }
+
+    /**
+     * Only orders placed within the range.
+     *
+     * @param  Builder<$this>  $query
+     */
+    #[Scope]
+    protected function placedWithin(Builder $query, DateRange $range): void
+    {
+        $query->where('placed_at', '>=', $range->startsAt())->where('placed_at', '<', $range->endsBefore());
     }
 
     /**
