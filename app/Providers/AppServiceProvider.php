@@ -29,6 +29,7 @@ class AppServiceProvider extends ServiceProvider
             baseUrl: config()->string('services.twoc2p.base_url'),
             currency: config()->string('services.twoc2p.currency'),
             timezone: config()->string('services.twoc2p.timezone'),
+            backendReturnUrl: config('services.twoc2p.backend_return_url'),
         ));
     }
 

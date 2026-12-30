@@ -69,6 +69,7 @@ function configureTwoC2P(): void
         'services.twoc2p.merchant_id' => 'JT01',
         'services.twoc2p.secret_key' => 'test-secret',
         'services.twoc2p.base_url' => 'https://2c2p.test/payment/4.3',
+        'services.twoc2p.backend_return_url' => null,
     ]);
 }
 

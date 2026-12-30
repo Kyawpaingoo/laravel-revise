@@ -43,6 +43,7 @@ class TwoC2PGateway implements PaymentGateway
 
     /**
      * @param  string  $timezone  The timezone 2C2P reads the payment expiry in.
+     * @param  string|null  $backendReturnUrl  The public webhook address, when it differs from the app's own, e.g. behind a tunnel.
      */
     public function __construct(
         protected string $merchantId,
@@ -50,6 +51,7 @@ class TwoC2PGateway implements PaymentGateway
         protected string $baseUrl,
         protected string $currency,
         protected string $timezone,
+        protected ?string $backendReturnUrl = null,
     ) {}
 
     public function name(): string
@@ -73,7 +75,7 @@ class TwoC2PGateway implements PaymentGateway
             'currencyCode' => $payment->currency,
             'paymentExpiry' => $order->expiresAt()->setTimezone($this->timezone)->format('Y-m-d H:i:s'),
             'frontendReturnUrl' => route('payments.twoc2p.return', $order->number),
-            'backendReturnUrl' => route('payments.twoc2p.webhook'),
+            'backendReturnUrl' => $this->backendReturnUrl ?: route('payments.twoc2p.webhook'),
         ]);
 
         $token = $this->text($response, 'paymentToken');

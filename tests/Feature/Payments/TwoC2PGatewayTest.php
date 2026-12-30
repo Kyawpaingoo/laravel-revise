@@ -38,6 +38,15 @@ it('requests a payment page for the amount in baht', function () {
         ]);
 });
 
+it('sends payment notifications to the configured address', function () {
+    config(['services.twoc2p.backend_return_url' => 'https://tunnel.test/payments/2c2p/webhook']);
+    fakeTwoC2P(['paymentToken' => ['respCode' => '0000', 'paymentToken' => 'token', 'webPaymentUrl' => 'https://pay.test/token']]);
+
+    app(PaymentGateway::class)->createPayment($this->payment);
+
+    Http::assertSent(fn ($request) => (new JsonWebToken('test-secret'))->decode($request['payload'])['backendReturnUrl'] === 'https://tunnel.test/payments/2c2p/webhook');
+});
+
 it('fails when 2C2P refuses or cannot be trusted', function (Closure $response) {
     Http::fake(['*' => $response()]);
 

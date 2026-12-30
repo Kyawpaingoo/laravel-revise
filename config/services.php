@@ -40,6 +40,7 @@ return [
         'base_url' => env('TWOC2P_BASE_URL', 'https://sandbox-pgw.2c2p.com/payment/4.3'),
         'currency' => env('TWOC2P_CURRENCY', 'THB'),
         'timezone' => env('TWOC2P_TIMEZONE', 'Asia/Bangkok'),
+        'backend_return_url' => env('TWOC2P_BACKEND_RETURN_URL'),
     ],
 
     'slack' => [
