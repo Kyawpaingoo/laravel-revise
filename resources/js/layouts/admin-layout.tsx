@@ -7,7 +7,10 @@ import { cn } from '@/lib/utils';
 import { home } from '@/routes';
 import { dashboard } from '@/routes/admin';
 import { index as categoriesIndex } from '@/routes/admin/categories';
+import { index as customersIndex } from '@/routes/admin/customers';
+import { index as ordersIndex } from '@/routes/admin/orders';
 import { index as productsIndex } from '@/routes/admin/products';
+import { show as salesReport } from '@/routes/admin/sales-report';
 
 type NavigationItem = {
     title: string;
@@ -16,6 +19,9 @@ type NavigationItem = {
 
 const navigation: NavigationItem[] = [
     { title: 'Dashboard', href: dashboard.url() },
+    { title: 'Orders', href: ordersIndex.url() },
+    { title: 'Sales report', href: salesReport.url() },
+    { title: 'Customers', href: customersIndex.url() },
     { title: 'Products', href: productsIndex.url() },
     { title: 'Categories', href: categoriesIndex.url() },
 ];
@@ -37,7 +43,7 @@ function NavigationLinks({ currentPath }: { currentPath: string }) {
                 href={item.href}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                    'rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+                    'rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
                     isActive &&
                         'bg-sidebar-accent text-sidebar-accent-foreground',
                 )}

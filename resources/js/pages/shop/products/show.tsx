@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
+import AddToCartForm from '@/components/shop/add-to-cart-form';
 import ProductGallery from '@/components/shop/product-gallery';
 import VariantPicker from '@/components/shop/variant-picker';
 import { findSku, initialSelection } from '@/components/shop/variant-selection';
@@ -53,6 +54,10 @@ export default function ProductShow({
                         selection={selection}
                         onSelectionChange={setSelection}
                     />
+
+                    {sku !== undefined && sku.stock > 0 && (
+                        <AddToCartForm key={sku.id} sku={sku} />
+                    )}
 
                     {product.description && (
                         <section className="grid gap-2 border-t pt-6">

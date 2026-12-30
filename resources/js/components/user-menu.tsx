@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { home, logout } from '@/routes';
 import { dashboard } from '@/routes/admin';
+import { index as ordersIndex } from '@/routes/orders';
 import type { User } from '@/types';
 
 export default function UserMenu({
@@ -38,6 +39,13 @@ export default function UserMenu({
                     className={dropdownMenuItemClasses}
                 >
                     Store
+                </Link>
+                <Link
+                    href={ordersIndex()}
+                    role="menuitem"
+                    className={dropdownMenuItemClasses}
+                >
+                    My orders
                 </Link>
                 {canAccessAdmin && (
                     <Link

@@ -28,7 +28,7 @@ class AddProductImage
      */
     public function handle(Product $product, UploadedFile $file): ProductImage
     {
-        $path = $file->store('products/'.$product->id, ['disk' => ProductImage::DISK]);
+        $path = $file->store('products/'.$product->id, ['disk' => ProductImage::disk()]);
 
         if ($path === false) {
             throw new RuntimeException('The product image could not be stored.');
@@ -52,7 +52,7 @@ class AddProductImage
                 ]);
             });
         } catch (Throwable $exception) {
-            Storage::disk(ProductImage::DISK)->delete($path);
+            Storage::disk(ProductImage::disk())->delete($path);
 
             throw $exception;
         }

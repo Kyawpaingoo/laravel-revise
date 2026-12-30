@@ -4,6 +4,7 @@ namespace App\Actions\Auth;
 
 use App\Exceptions\GoogleAuthenticationException;
 use App\Models\User;
+use Illuminate\Auth\Events\Verified;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Socialite\AbstractUser;
@@ -71,6 +72,8 @@ class AuthenticateGoogleUser
             'password' => null,
         ])->save();
 
+        DB::afterCommit(fn () => event(new Verified($user)));
+
         return $user;
     }
 
@@ -87,6 +90,8 @@ class AuthenticateGoogleUser
         if (! $user->hasVerifiedEmail()) {
             $attributes['email_verified_at'] = now();
             $attributes['password'] = null;
+
+            DB::afterCommit(fn () => event(new Verified($user)));
         }
 
         $user->forceFill($attributes)->save();

@@ -167,7 +167,7 @@ describe('generating', function () {
 
     it('keeps codes within the column length', function () {
         $long = str_repeat('a', 255);
-        $product = productWithOptions($long, ['A' => [$long, $long.'b'], 'B' => [$long], 'C' => [$long]]);
+        $product = productWithOptions($long, ['A' => [$long, substr($long, 1).'b'], 'B' => [$long], 'C' => [$long]]);
 
         generateSkus($product)->assertSessionHas('status', '2 SKUs added.');
 

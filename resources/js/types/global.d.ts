@@ -11,6 +11,7 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
+            cart: { count: number };
             flash: Flash;
             [key: string]: unknown;
         };

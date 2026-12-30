@@ -1,7 +1,9 @@
 <?php
 
 use App\Models\User;
+use App\Notifications\Welcome;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\InvalidStateException;
 use Laravel\Socialite\Two\User as SocialiteUser;
@@ -91,6 +93,21 @@ it('clears the password of an unverified account with the same email before link
         ->and($user->hasVerifiedEmail())->toBeTrue()
         ->and($user->google_id)->toBe('109876543210');
 });
+
+it('welcomes customers whose email address Google verified, but only once', function (bool $isRegistered) {
+    Notification::fake();
+    Socialite::fake('google', fakeGoogleUser());
+
+    if ($isRegistered) {
+        User::factory()->unverified()->create(['email' => 'jane@example.com']);
+    }
+
+    $this->get(route('auth.google.callback'));
+    $this->post(route('logout'));
+    $this->get(route('auth.google.callback'));
+
+    Notification::assertSentToTimes(User::sole(), Welcome::class, 1);
+})->with(['new' => false, 'registered but unverified' => true]);
 
 it('sends admins to the admin dashboard', function () {
     User::factory()->admin()->create(['email' => 'jane@example.com']);
