@@ -1,4 +1,4 @@
-const TIME_ZONE = 'Asia/Bangkok';
+const TIME_ZONE = 'Asia/Yangon';
 
 const dateTimeFormatter = new Intl.DateTimeFormat('en-GB', {
     dateStyle: 'medium',

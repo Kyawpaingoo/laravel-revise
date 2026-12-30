@@ -53,7 +53,7 @@ class UpdateSkuRequest extends FormRequest
     /**
      * Get the error messages for the defined validation rules.
      *
-     * Prices are sent in satang but typed in baht, so limits are given in baht.
+     * Prices are sent in pyas but typed in kyat, so limits are given in kyat.
      *
      * @return array<string, string>
      */
@@ -61,8 +61,8 @@ class UpdateSkuRequest extends FormRequest
     {
         return [
             'code.regex' => __('Use only letters A-Z, digits, dots, dashes and underscores, starting with a letter or digit.'),
-            'price_cents.max' => __('The price can be at most ฿9,999,999.99.'),
-            'compare_at_price_cents.max' => __('The compare-at price can be at most ฿9,999,999.99.'),
+            'price_cents.max' => __('The price can be at most 9,999,999.99 Ks.'),
+            'compare_at_price_cents.max' => __('The compare-at price can be at most 9,999,999.99 Ks.'),
             'compare_at_price_cents.gt' => __('The compare-at price must be higher than the price.'),
         ];
     }

@@ -7,7 +7,7 @@ paths:
 
 ## Payments only through the PaymentGateway contract
 
-All payment code goes through the `PaymentGateway` interface. v1 binds `TwoC2PGateway` (2C2P **sandbox**) in a service provider. Controllers and actions never call 2C2P directly. Use the Laravel HTTP client (no 2C2P SDK). Read merchant ID, secret, base URL and currency from `config/services.php` (`TWOC2P_*` env), never hard-coded. Tests fake 2C2P with `Http::fake()`. The store currency is THB (`TWOC2P_CURRENCY=THB`). Unpaid orders expire after 30 minutes (`PAYMENT_EXPIRES_MINUTES=30`, read from config); a payment arriving after expiry must not revive the order and needs manual review.
+All payment code goes through the `PaymentGateway` interface. v1 binds `TwoC2PGateway` (2C2P **sandbox**) in a service provider. Controllers and actions never call 2C2P directly. Use the Laravel HTTP client (no 2C2P SDK). Read merchant ID, secret, base URL and currency from `config/services.php` (`TWOC2P_*` env), never hard-coded. Tests fake 2C2P with `Http::fake()`. The store currency is MMK (`TWOC2P_CURRENCY=MMK`). Unpaid orders expire after 30 minutes (`PAYMENT_EXPIRES_MINUTES=30`, read from config); a payment arriving after expiry must not revive the order and needs manual review.
 
 ## 2C2P: trust the webhook plus inquiry, never the browser
 

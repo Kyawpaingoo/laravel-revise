@@ -101,8 +101,8 @@ export default function ProductSkuTable({
                             <TableRow>
                                 <TableHead>Variant</TableHead>
                                 <TableHead>Code</TableHead>
-                                <TableHead>Price (฿)</TableHead>
-                                <TableHead>Compare-at (฿)</TableHead>
+                                <TableHead>Price (Ks)</TableHead>
+                                <TableHead>Compare-at (Ks)</TableHead>
                                 <TableHead>Stock</TableHead>
                                 <TableHead>Active</TableHead>
                                 <TableHead>

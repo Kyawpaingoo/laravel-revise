@@ -35,7 +35,7 @@ Both web surfaces are Inertia + React pages served by Laravel. The existing Sanc
 
 - Live payment processing: v1 uses the **2C2P sandbox** only (no real money), behind a `PaymentGateway` interface; going live means switching credentials and the base URL.
 - Refunds and partial captures through the gateway (admins cancel orders manually in v1).
-- Multi-vendor, multi-currency (the store sells in **THB** only), multi-language.
+- Multi-vendor, multi-currency (the store sells in **MMK** only), multi-language.
 - Shipping-carrier integrations, tax engines, coupons/discounts.
 - Product reviews, wishlists, recommendations.
 
@@ -78,7 +78,7 @@ Both web surfaces are Inertia + React pages served by Laravel. The existing Sanc
 | `order_items`           | `order_id`, `sku_id` (nullable on delete), snapshot of product name, SKU code, option labels, `unit_price_cents`, `quantity`, `line_total_cents`                                                                                                |
 | `payments`              | `order_id`, `gateway` (`2c2p`), `status` (pending/paid/failed/expired), `amount_cents`, `currency`, `invoice_no` (unique, sent to 2C2P), `payment_token`, `tran_ref`, `resp_code`, `channel_code`, `paid_at`, raw response (json, no card data) |
 
-Rules: money is always **integer minor units** (`*_cents`, i.e. THB satang: ฿1.00 = 100); price and stock live on the **SKU**, not the product; order items never read live catalog prices once placed.
+Rules: money is always **integer minor units** (`*_cents`, i.e. MMK pyas: 1 Ks = 100); price and stock live on the **SKU**, not the product; order items never read live catalog prices once placed.
 
 ## 5. Architecture & Tech Stack
 
@@ -153,7 +153,7 @@ Scheduler ─▶ ExpireUnpaidOrders: pending_payment older than 30 minutes (`PAY
 | Mail                    | `MAIL_MAILER=log`                                              | real SMTP/API mailer                                      |
 | Logs                    | `single` file                                                  | Cloud log stream (`stderr`)                               |
 
-Environment variables to add: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `TWOC2P_MERCHANT_ID`, `TWOC2P_SECRET_KEY`, `TWOC2P_BASE_URL` (sandbox), `TWOC2P_CURRENCY=THB`, `PAYMENT_EXPIRES_MINUTES=30`, `DB_*` (pgsql), `REDIS_*`, `CACHE_STORE`, `QUEUE_CONNECTION`, `SESSION_DRIVER`, `MAIL_*`. Never commit real secrets.
+Environment variables to add: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `TWOC2P_MERCHANT_ID`, `TWOC2P_SECRET_KEY`, `TWOC2P_BASE_URL` (sandbox), `TWOC2P_CURRENCY=MMK`, `PAYMENT_EXPIRES_MINUTES=30`, `DB_*` (pgsql), `REDIS_*`, `CACHE_STORE`, `QUEUE_CONNECTION`, `SESSION_DRIVER`, `MAIL_*`. Never commit real secrets.
 
 ## 7. Milestones
 
@@ -177,7 +177,7 @@ A change is done when:
 
 ## 9. Open Questions / Pending Approvals
 
-Decided: `laravel/fortify` (auth backend), `laravel/socialite` (Google OAuth) and Highcharts (charts) are approved dependencies; payments use the 2C2P sandbox (no new Composer package — Laravel HTTP client + HMAC-SHA256 JWT). Currency is THB; unpaid orders expire after 30 minutes.
+Decided: `laravel/fortify` (auth backend), `laravel/socialite` (Google OAuth) and Highcharts (charts) are approved dependencies; payments use the 2C2P sandbox (no new Composer package — Laravel HTTP client + HMAC-SHA256 JWT). Currency is MMK; unpaid orders expire after 30 minutes.
 
 - Redis client on Laravel Cloud (`phpredis` expected) and whether to switch local dev to Redis.
 - Highcharts licence: free for non-commercial use; a commercial licence is needed if this ships as a commercial product.

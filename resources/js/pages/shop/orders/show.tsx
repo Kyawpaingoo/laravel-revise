@@ -135,7 +135,11 @@ function StatusNotice({
     if (order.status !== 'pending_payment') {
         return (
             <Alert variant="success">
-                <AlertTitle>Thank you for your order</AlertTitle>
+                <AlertTitle>
+                    {order.status === 'paid'
+                        ? 'Payment successful'
+                        : 'Thank you for your order'}
+                </AlertTitle>
                 <AlertDescription>
                     We received your payment and sent a confirmation to your
                     email address.

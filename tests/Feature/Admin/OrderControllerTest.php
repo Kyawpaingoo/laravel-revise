@@ -73,11 +73,11 @@ it('filters by status and number', function () {
         ->and(listedOrderNumbers(['search' => 'nothing']))->toBe([]);
 });
 
-it('filters by whole days in Bangkok', function () {
-    $before = orderWith(['placed_at' => '2026-12-09 16:59:59']);
-    $first = orderWith(['placed_at' => '2026-12-09 17:00:00']);
-    $last = orderWith(['placed_at' => '2026-12-10 16:59:59']);
-    $after = orderWith(['placed_at' => '2026-12-10 17:00:00']);
+it('filters by whole days in Yangon', function () {
+    $before = orderWith(['placed_at' => '2026-12-09 17:29:59']);
+    $first = orderWith(['placed_at' => '2026-12-09 17:30:00']);
+    $last = orderWith(['placed_at' => '2026-12-10 17:29:59']);
+    $after = orderWith(['placed_at' => '2026-12-10 17:30:00']);
 
     expect(listedOrderNumbers(['from' => '2026-12-10', 'to' => '2026-12-10']))->toBe([$last->number, $first->number])
         ->and(listedOrderNumbers(['from' => '2026-12-11']))->toBe([$after->number])

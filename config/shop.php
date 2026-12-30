@@ -19,7 +19,7 @@ return [
     | Shipping
     |--------------------------------------------------------------------------
     |
-    | The flat shipping price of every order, in satang.
+    | The flat shipping price of every order, in pyas (100 pyas = 1 kyat).
     |
     */
 
@@ -35,7 +35,7 @@ return [
     |
     */
 
-    'timezone' => 'Asia/Bangkok',
+    'timezone' => 'Asia/Yangon',
 
     /*
     |--------------------------------------------------------------------------

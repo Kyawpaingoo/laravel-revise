@@ -46,7 +46,7 @@ function toFields(sku: ProductSku): SkuFields {
 /** Catch what cannot be sent as a number; the server checks the rest. */
 function findInputErrors(fields: SkuFields): SkuErrors {
     const errors: SkuErrors = {};
-    const amountError = 'Enter an amount in baht, such as 390 or 390.50.';
+    const amountError = 'Enter an amount in kyat, such as 5000 or 5000.50.';
 
     if (inputToCents(fields.price) === null) {
         errors.price_cents = amountError;
@@ -230,7 +230,7 @@ export default function SkuRow({
             </TableCell>
             <TableCell className={cn(cellClassName, 'xl:min-w-32')}>
                 <SkuField
-                    label="Price (฿)"
+                    label="Price (Ks)"
                     form={formId}
                     value={fields.price}
                     inputMode="decimal"
@@ -244,7 +244,7 @@ export default function SkuRow({
             </TableCell>
             <TableCell className={cn(cellClassName, 'xl:min-w-32')}>
                 <SkuField
-                    label="Compare-at price (฿)"
+                    label="Compare-at price (Ks)"
                     form={formId}
                     value={fields.compareAtPrice}
                     inputMode="decimal"

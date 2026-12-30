@@ -21,13 +21,13 @@ class AddressFactory extends Factory
         return [
             'user_id' => User::factory(),
             'name' => fake()->name(),
-            'phone' => fake()->numerify('08########'),
+            'phone' => fake()->numerify('09#########'),
             'line1' => fake()->streetAddress(),
             'line2' => null,
-            'city' => 'Watthana',
-            'state' => 'Bangkok',
-            'postal_code' => '10110',
-            'country' => 'Thailand',
+            'city' => 'Kamayut',
+            'state' => 'Yangon Region',
+            'postal_code' => '11041',
+            'country' => 'Myanmar',
         ];
     }
 }

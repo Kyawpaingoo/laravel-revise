@@ -39,12 +39,12 @@ const fields: Field[] = [
     },
     {
         name: 'city',
-        label: 'District or city',
+        label: 'Township or city',
         autoComplete: 'shipping address-level2',
     },
     {
         name: 'state',
-        label: 'Province',
+        label: 'State or region',
         autoComplete: 'shipping address-level1',
     },
     {
@@ -58,7 +58,7 @@ const fields: Field[] = [
         label: 'Country',
         autoComplete: 'shipping country-name',
         maxLength: 100,
-        defaultValue: 'Thailand',
+        defaultValue: 'Myanmar',
     },
 ];
 

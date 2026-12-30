@@ -65,12 +65,12 @@ it('forbids customers', function (string $route) {
     $this->actingAs(User::factory()->create())->get(route($route))->assertForbidden();
 })->with('report routes');
 
-it('adds up sales by day in Bangkok, including days without any', function () {
-    orderWith(['status' => OrderStatus::Paid, 'total_cents' => 10000, 'placed_at' => '2026-12-09 17:00:00']);
-    orderWith(['status' => OrderStatus::Shipped, 'total_cents' => 5001, 'placed_at' => '2026-12-10 16:59:59']);
-    orderWith(['status' => OrderStatus::Delivered, 'total_cents' => 2000, 'placed_at' => '2026-12-11 17:00:00']);
-    orderWith(['status' => OrderStatus::Paid, 'total_cents' => 99999, 'placed_at' => '2026-12-09 16:59:59']);
-    orderWith(['status' => OrderStatus::Paid, 'total_cents' => 99999, 'placed_at' => '2026-12-12 17:00:00']);
+it('adds up sales by day in Yangon, including days without any', function () {
+    orderWith(['status' => OrderStatus::Paid, 'total_cents' => 10000, 'placed_at' => '2026-12-09 17:30:00']);
+    orderWith(['status' => OrderStatus::Shipped, 'total_cents' => 5001, 'placed_at' => '2026-12-10 17:29:59']);
+    orderWith(['status' => OrderStatus::Delivered, 'total_cents' => 2000, 'placed_at' => '2026-12-11 17:30:00']);
+    orderWith(['status' => OrderStatus::Paid, 'total_cents' => 99999, 'placed_at' => '2026-12-09 17:29:59']);
+    orderWith(['status' => OrderStatus::Paid, 'total_cents' => 99999, 'placed_at' => '2026-12-12 17:30:00']);
 
     expect(salesReport(['from' => '2026-12-10', 'to' => '2026-12-12'])['report'])->toBe([
         'orders_count' => 3,
@@ -139,7 +139,7 @@ it('exports the days', function () {
     orderWith(['status' => OrderStatus::Paid, 'total_cents' => 139050, 'placed_at' => '2026-12-10 05:00:00']);
 
     expect(csvRows('admin.sales-report.days', ['from' => '2026-12-10', 'to' => '2026-12-11']))->toBe([
-        ['Date', 'Orders', 'Revenue (THB)', 'Average order (THB)'],
+        ['Date', 'Orders', 'Revenue (MMK)', 'Average order (MMK)'],
         ['2026-12-10', '1', '1390.50', '1390.50'],
         ['2026-12-11', '0', '0.00', '0.00'],
     ]);

@@ -43,7 +43,7 @@ class SalesReportController extends Controller
 
         return Csv::download(
             $this->filename('sales-by-day', $range),
-            [__('Date'), __('Orders'), __('Revenue (THB)'), __('Average order (THB)')],
+            [__('Date'), __('Orders'), __('Revenue (MMK)'), __('Average order (MMK)')],
             array_map(fn (array $day): array => [
                 $day['date'],
                 $day['orders_count'],
@@ -62,7 +62,7 @@ class SalesReportController extends Controller
 
         return Csv::download(
             $this->filename('sales-by-sku', $range),
-            [__('SKU'), __('Product'), __('Quantity'), __('Revenue (THB)')],
+            [__('SKU'), __('Product'), __('Quantity'), __('Revenue (MMK)')],
             array_map(fn (array $sku): array => [
                 $sku['sku_code'],
                 $sku['product_name'],

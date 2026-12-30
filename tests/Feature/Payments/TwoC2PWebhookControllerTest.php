@@ -32,7 +32,7 @@ function fakeInquiry(Payment $payment, array $overrides = []): void
     fakeTwoC2P(['paymentInquiry' => [
         'invoiceNo' => $payment->invoice_no,
         'amount' => $payment->amount_cents / 100,
-        'currencyCode' => 'THB',
+        'currencyCode' => 'MMK',
         'tranRef' => '4242424',
         'channelCode' => 'VI',
         'cardNo' => '411111XXXXXX1111',
@@ -72,6 +72,21 @@ it('marks the order paid once the inquiry confirms it', function () {
         'merchantID' => 'JT01',
         'invoiceNo' => $this->payment->invoice_no,
     ]);
+});
+
+it('marks the order paid when 2C2P converts the amount to the currency of the merchant', function () {
+    fakeInquiry($this->payment, [
+        'amount' => 7.87,
+        'currencyCode' => 'THB',
+        'fxAmount' => 390.5,
+        'fxCurrencyCode' => 'MMK',
+        'fxRate' => 0.0201619,
+    ]);
+
+    notifyPayment($this->payment)->assertOk();
+
+    expect($this->order->refresh()->status)->toBe(OrderStatus::Paid)
+        ->and($this->payment->refresh()->response)->toMatchArray(['amount' => 7.87, 'fxAmount' => 390.5]);
 });
 
 it('handles repeated notifications once', function () {
@@ -118,6 +133,9 @@ it('does not mark the order paid when the payment does not match', function (arr
     'amount' => [['amount' => 390.49]],
     'currency' => [['currencyCode' => 'USD']],
     'invoice' => [['invoiceNo' => 'INV0']],
+    'converted amount' => [['currencyCode' => 'THB', 'fxAmount' => 390.49, 'fxCurrencyCode' => 'MMK']],
+    'converted currency' => [['currencyCode' => 'THB', 'fxAmount' => 390.5, 'fxCurrencyCode' => 'USD']],
+    'converted without the original amount' => [['fxCurrencyCode' => 'MMK']],
 ]);
 
 it('records a payment for a closed order without reviving it', function (OrderStatus $status) {
@@ -191,7 +209,7 @@ it('queues and renders the emails', function () {
 
     expect($confirmation)->toBeInstanceOf(ShouldQueue::class)
         ->and((string) $confirmation->toMail($this->order->user)->render())
-        ->toContain($this->order->number, $item->product_name, '฿390.50');
+        ->toContain($this->order->number, $item->product_name, '390.50 Ks');
 
     foreach (OrderStatus::cases() as $status) {
         $update = new OrderStatusUpdate($this->order, $status);

@@ -62,8 +62,8 @@ class StoreOrderRequest extends FormRequest
         return [
             'line1' => __('address'),
             'line2' => __('address line 2'),
-            'city' => __('district or city'),
-            'state' => __('province'),
+            'city' => __('township or city'),
+            'state' => __('state or region'),
         ];
     }
 

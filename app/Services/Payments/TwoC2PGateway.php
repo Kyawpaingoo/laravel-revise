@@ -31,6 +31,9 @@ class TwoC2PGateway implements PaymentGateway
         'invoiceNo',
         'amount',
         'currencyCode',
+        'fxAmount',
+        'fxCurrencyCode',
+        'fxRate',
         'tranRef',
         'referenceNo',
         'approvalCode',
@@ -114,13 +117,16 @@ class TwoC2PGateway implements PaymentGateway
             throw $this->refused('paymentInquiry', $response);
         }
 
-        $amount = $response['amount'] ?? null;
+        // When 2C2P converts to the merchant's own currency, `amount` is the
+        // converted one and the fx fields hold what the order asked for.
+        $fxCurrency = $this->text($response, 'fxCurrencyCode');
+        $amount = $response[$fxCurrency === null ? 'amount' : 'fxAmount'] ?? null;
 
         return new PaymentResult(
             outcome: $this->outcome($respCode),
             invoiceNo: $this->text($response, 'invoiceNo') ?? '',
             amountCents: is_numeric($amount) ? $this->toCents($amount) : null,
-            currency: $this->text($response, 'currencyCode'),
+            currency: $fxCurrency ?? $this->text($response, 'currencyCode'),
             respCode: $respCode,
             tranRef: $this->text($response, 'tranRef'),
             channelCode: $this->text($response, 'channelCode'),

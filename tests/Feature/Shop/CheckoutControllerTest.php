@@ -28,9 +28,9 @@ function checkoutInput(int $total, array $overrides = []): array
         'line1' => '99 Sukhumvit Road',
         'line2' => '',
         'city' => 'Watthana',
-        'state' => 'Bangkok',
+        'state' => 'Yangon Region',
         'postal_code' => '10110',
-        'country' => 'Thailand',
+        'country' => 'Myanmar',
         'expected_total_cents' => $total,
         ...$overrides,
     ];
@@ -115,7 +115,7 @@ it('places an order, reserves the stock and goes to the payment page', function 
         ->and($order->payment)
         ->status->toBe(PaymentStatus::Pending)
         ->amount_cents->toBe(83100)
-        ->currency->toBe('THB')
+        ->currency->toBe('MMK')
         ->payment_url->toBe('https://pay.test/token')
         ->and($order->payment->invoice_no)->toMatch('/\A[A-Z0-9]{20}\z/')
         ->and($sku->refresh()->stock)->toBe(3)

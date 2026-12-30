@@ -18,7 +18,7 @@ it('is the payment gateway of the app', function () {
     expect(app(PaymentGateway::class))->toBeInstanceOf(TwoC2PGateway::class);
 });
 
-it('requests a payment page for the amount in baht', function () {
+it('requests a payment page for the amount in kyat', function () {
     fakeTwoC2P(['paymentToken' => ['respCode' => '0000', 'paymentToken' => 'token', 'webPaymentUrl' => 'https://pay.test/token']]);
 
     expect(app(PaymentGateway::class)->createPayment($this->payment))
@@ -31,7 +31,7 @@ it('requests a payment page for the amount in baht', function () {
             'invoiceNo' => $this->payment->invoice_no,
             'description' => "Order {$this->order->number}",
             'amount' => 1390.5,
-            'currencyCode' => 'THB',
+            'currencyCode' => 'MMK',
             'paymentExpiry' => '2026-12-29 21:30:00',
             'frontendReturnUrl' => route('payments.twoc2p.return', $this->order->number),
             'backendReturnUrl' => route('payments.twoc2p.webhook'),
@@ -61,7 +61,7 @@ it('fails when 2C2P refuses or cannot be trusted', function (Closure $response) 
     'no connection' => [fn () => Http::failedConnection()],
 ]);
 
-it('converts amounts back to satang exactly', function (int|float|string $amount, int $cents) {
+it('converts amounts back to pyas exactly', function (int|float|string $amount, int $cents) {
     fakeTwoC2P(['paymentInquiry' => ['invoiceNo' => 'INV1', 'respCode' => '0000', 'amount' => $amount]]);
 
     expect(app(PaymentGateway::class)->inquire($this->payment)->amountCents)->toBe($cents);

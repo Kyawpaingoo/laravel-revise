@@ -25,7 +25,7 @@ export default function RevenueChart({ days }: { days?: SalesDay[] }) {
                 options={{
                     chart: { type: 'area', height: HEIGHT },
                     accessibility: {
-                        description: 'Revenue by day in Thai baht.',
+                        description: 'Revenue by day in Myanmar kyat.',
                     },
                     xAxis: {
                         type: 'datetime',

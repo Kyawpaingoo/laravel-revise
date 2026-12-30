@@ -34,7 +34,7 @@ export default function TopProductsChart({
                     chart: { type: 'bar', height },
                     accessibility: {
                         description:
-                            'Best-selling products by revenue in Thai baht.',
+                            'Best-selling products by revenue in Myanmar kyat.',
                     },
                     xAxis: {
                         categories: products.map((product) =>

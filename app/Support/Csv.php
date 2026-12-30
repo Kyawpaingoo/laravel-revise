@@ -21,7 +21,7 @@ class Csv
                 return;
             }
 
-            // Without a byte order mark, Excel misreads Thai text.
+            // Without a byte order mark, Excel misreads Myanmar text.
             fwrite($output, "\u{FEFF}");
             fputcsv($output, $header, escape: '');
 
@@ -34,7 +34,7 @@ class Csv
     }
 
     /**
-     * Format integer satang as a plain number, e.g. 139050 → "1390.50".
+     * Format integer pyas as a plain number, e.g. 139050 → "1390.50".
      */
     public static function amount(int $cents): string
     {

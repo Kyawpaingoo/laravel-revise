@@ -38,7 +38,7 @@ return [
         'merchant_id' => env('TWOC2P_MERCHANT_ID', ''),
         'secret_key' => env('TWOC2P_SECRET_KEY', ''),
         'base_url' => env('TWOC2P_BASE_URL', 'https://sandbox-pgw.2c2p.com/payment/4.3'),
-        'currency' => env('TWOC2P_CURRENCY', 'THB'),
+        'currency' => env('TWOC2P_CURRENCY', 'MMK'),
         'timezone' => env('TWOC2P_TIMEZONE', 'Asia/Bangkok'),
         'backend_return_url' => env('TWOC2P_BACKEND_RETURN_URL'),
     ],

@@ -1,41 +1,46 @@
-const bahtFormatter = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'THB',
-    currencyDisplay: 'narrowSymbol',
+const wholeFormatter = new Intl.NumberFormat('en-US', {
+    maximumFractionDigits: 0,
 });
 
-/** Format integer satang for display, e.g. 39050 → "฿390.50". */
+const fractionFormatter = new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+});
+
+/**
+ * Format integer pyas for display, e.g. 139000 → "1,390 Ks". Pyas are hardly
+ * used, so they show only when there are any.
+ */
 export function formatMoney(cents: number): string {
-    return bahtFormatter.format(cents / 100);
+    const formatter = cents % 100 === 0 ? wholeFormatter : fractionFormatter;
+
+    return `${formatter.format(cents / 100)} Ks`;
 }
 
-const compactBahtFormatter = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'THB',
-    currencyDisplay: 'narrowSymbol',
+const compactFormatter = new Intl.NumberFormat('en-US', {
     notation: 'compact',
     maximumFractionDigits: 1,
 });
 
-/** Format integer satang for tight spaces, e.g. 139050000 → "฿1.4M". */
+/** Format integer pyas for tight spaces, e.g. 139050000 → "1.4M Ks". */
 export function formatMoneyCompact(cents: number): string {
-    return compactBahtFormatter.format(cents / 100);
+    return `${compactFormatter.format(cents / 100)} Ks`;
 }
 
-/** Format integer satang for a text input, e.g. 39050 → "390.50". */
+/** Format integer pyas for a text input, e.g. 39050 → "390.50". */
 export function centsToInput(cents: number | null): string {
     if (cents === null) {
         return '';
     }
 
-    const baht = Math.trunc(cents / 100);
-    const satang = String(cents % 100).padStart(2, '0');
+    const kyat = Math.trunc(cents / 100);
+    const pyas = String(cents % 100).padStart(2, '0');
 
-    return `${baht}.${satang}`;
+    return `${kyat}.${pyas}`;
 }
 
 /**
- * Parse a typed baht amount to integer satang without float arithmetic, e.g.
+ * Parse a typed kyat amount to integer pyas without float arithmetic, e.g.
  * "1,390.5" → 139050. Returns null when it is empty or not a valid amount.
  */
 export function inputToCents(input: string): number | null {

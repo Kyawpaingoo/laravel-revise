@@ -22,7 +22,7 @@ class PaymentFactory extends Factory
             'order_id' => Order::factory(),
             'gateway' => '2c2p',
             'amount_cents' => fn (array $attributes) => Order::query()->whereKey($attributes['order_id'])->sole()->total_cents,
-            'currency' => 'THB',
+            'currency' => 'MMK',
             'invoice_no' => fake()->unique()->numerify('INV################'),
         ];
     }
