@@ -94,10 +94,11 @@ Do not set a visibility on single files in the code: R2 supports it only for the
 ## 6. First deploy
 
 1. Create the first admin from the environment's console: `php artisan admin:create`.
-2. Open `/up`. It must answer with status 200.
-3. Register a customer. The verification email must arrive, which shows that the worker and mailer work.
-4. Place an order in the 2C2P sandbox and pay. It must turn to "Paid".
-5. Place another order without paying. It must expire after 30 minutes, which shows that the scheduler works.
+2. Optional: add 20 demo products with SKUs and photos from the console: `php artisan db:seed --class=DemoProductSeeder --force`. Set `PRODUCT_IMAGES_DISK` first, so the photos go to the bucket. Running it again skips products that exist.
+3. Open `/up`. It must answer with status 200.
+4. Register a customer. The verification email must arrive, which shows that the worker and mailer work.
+5. Place an order in the 2C2P sandbox and pay. It must turn to "Paid".
+6. Place another order without paying. It must expire after 30 minutes, which shows that the scheduler works.
 
 ## Logs
 
