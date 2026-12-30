@@ -9,6 +9,7 @@ Add these to the environment. Cloud then sets the connection variables itself.
 | PostgreSQL             | The app's data                                             |
 | Valkey (Redis)         | Cache, sessions and queue                                  |
 | Worker on `queue:work` | Sends every email. Without it, no email goes out           |
+| Object storage bucket  | Product images, see step 5                                 |
 | Scheduler (turn on)    | Runs `orders:expire-unpaid`, which gives unpaid stock back |
 
 Worker command:
@@ -18,8 +19,6 @@ php artisan queue:work redis --tries=3 --timeout=60
 ```
 
 Keep the timeout below 90 seconds (`REDIS_QUEUE_RETRY_AFTER`), or a slow job can run twice.
-
-Do not use Cloud's managed queue (`QUEUE_CONNECTION=cloud`) yet: it needs the AWS SDK, which is not installed.
 
 ## 2. Commands
 
@@ -52,6 +51,8 @@ SESSION_DRIVER=redis
 SESSION_SECURE_COOKIE=true
 QUEUE_CONNECTION=redis
 
+PRODUCT_IMAGES_DISK=images
+
 MAIL_MAILER=smtp
 MAIL_HOST=
 MAIL_PORT=587
@@ -78,11 +79,17 @@ TWOC2P_BASE_URL=https://sandbox-pgw.2c2p.com/payment/4.3
 
 ## 5. Product images
 
-Files saved on the server are deleted on every deploy, so uploaded product images disappear. To keep them:
+Files saved on the server are deleted on every deploy, so product images go in a Laravel Cloud Object Storage bucket (Cloudflare R2):
 
-1. Install `league/flysystem-aws-s3-v3`.
-2. Add a public object storage bucket to the environment.
-3. Set `PRODUCT_IMAGES_DISK` to the bucket's disk name.
+1. Create a bucket with **public** visibility. The visibility covers the whole bucket, so keep private files out of it.
+2. Attach it to the environment and give the disk a name, for example `images`. Cloud sets up the disk and its keys.
+3. Set `PRODUCT_IMAGES_DISK=images`, using that disk name. Without it, images still go to the server's own disk.
+4. Redeploy, so the changes take effect.
+5. Upload an image, then redeploy and check that it is still there.
+
+Images uploaded before this step are not in the bucket. Delete and upload them again.
+
+Do not set a visibility on single files in the code: R2 supports it only for the whole bucket.
 
 ## 6. First deploy
 

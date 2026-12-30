@@ -4,6 +4,9 @@ use App\Actions\Catalog\DeleteProductImage;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\User;
+use Aws\CommandInterface;
+use Aws\Result;
+use GuzzleHttp\Promise\Create;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -53,6 +56,38 @@ describe('store', function () {
             'position' => 5,
         ]);
         Storage::disk(ProductImage::disk())->assertExists("products/{$product->id}/{$file->hashName()}");
+    });
+
+    it('stores the file in the configured bucket without asking for public access', function () {
+        $commands = [];
+        config([
+            'shop.images_disk' => 'images',
+            'filesystems.disks.images' => [
+                'driver' => 's3',
+                'key' => 'key',
+                'secret' => 'secret',
+                'region' => 'auto',
+                'bucket' => 'shop',
+                'url' => 'https://images.example.com',
+                'handler' => function (CommandInterface $command) use (&$commands) {
+                    $commands[] = $command;
+
+                    return Create::promiseFor(new Result);
+                },
+            ],
+        ]);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->post(route('admin.products.images.store', Product::factory()->create()), [
+                'image' => UploadedFile::fake()->image('shirt.jpg'),
+            ])->assertSessionHasNoErrors();
+
+        $image = ProductImage::sole();
+        expect($commands)->toHaveCount(1)
+            ->and($commands[0]->getName())->toBe('PutObject')
+            ->and($commands[0]['Key'])->toBe($image->path)
+            ->and($commands[0]['ACL'])->not->toBe('public-read')
+            ->and($image->url())->toBe("https://images.example.com/{$image->path}");
     });
 
     it('accepts every supported type and starts at position 0', function (string $name) {
