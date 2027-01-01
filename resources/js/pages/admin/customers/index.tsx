@@ -1,6 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import type { ReactNode, SubmitEvent } from 'react';
+import SortableHead from '@/components/admin/sortable-head';
 import EmptyState from '@/components/empty-state';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -12,15 +13,15 @@ import {
     Table,
     TableBody,
     TableCell,
-    TableHead,
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
 import AdminLayout from '@/layouts/admin-layout';
 import { formatDateTime } from '@/lib/date';
+import { sortQuery, visitSorted } from '@/lib/list-sort';
 import { formatMoney } from '@/lib/money';
-import { index, show } from '@/routes/admin/customers';
-import type { CustomerListItem, Paginated } from '@/types';
+import { download, index, show } from '@/routes/admin/customers';
+import type { CustomerListItem, ListSort, Paginated } from '@/types';
 
 type Filters = {
     search: string;
@@ -30,9 +31,11 @@ type Filters = {
 export default function CustomersIndex({
     customers,
     filters,
+    sort,
 }: {
     customers: Paginated<CustomerListItem>;
     filters: Filters;
+    sort: ListSort | null;
 }) {
     const isFiltered = filters.search !== '' || filters.status !== null;
 
@@ -41,12 +44,27 @@ export default function CustomersIndex({
             <Head title="Customers" />
 
             <div className="flex flex-col gap-6">
-                <h1 className="text-2xl font-semibold tracking-tight">
-                    Customers
-                </h1>
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                    <h1 className="text-2xl font-semibold tracking-tight">
+                        Customers
+                    </h1>
+                    <a
+                        href={download.url({
+                            query: {
+                                search: filters.search || undefined,
+                                status: filters.status ?? undefined,
+                                ...sortQuery(sort),
+                            },
+                        })}
+                        className={buttonVariants({ variant: 'outline' })}
+                    >
+                        Export Excel
+                    </a>
+                </div>
 
                 {(isFiltered || customers.total > 0) && (
                     <CustomerFilters
+                        sort={sort}
                         filters={filters}
                         isFiltered={isFiltered}
                     />
@@ -58,10 +76,10 @@ export default function CustomersIndex({
                         hasCustomers={customers.total > 0}
                     />
                 ) : (
-                    <CustomerTable customers={customers.data} />
+                    <CustomerTable customers={customers.data} sort={sort} />
                 )}
 
-                <Pagination page={customers} />
+                <Pagination page={customers} showSinglePage />
             </div>
         </>
     );
@@ -71,9 +89,11 @@ CustomersIndex.layout = (page: ReactNode) => <AdminLayout>{page}</AdminLayout>;
 
 function CustomerFilters({
     filters,
+    sort,
     isFiltered,
 }: {
     filters: Filters;
+    sort: ListSort | null;
     isFiltered: boolean;
 }) {
     const [values, setValues] = useState(filters);
@@ -85,6 +105,7 @@ function CustomerFilters({
                 query: {
                     search: next.search.trim() || undefined,
                     status: next.status ?? undefined,
+                    ...sortQuery(sort),
                 },
             }),
             {},
@@ -196,17 +217,55 @@ function NoCustomers({
     );
 }
 
-function CustomerTable({ customers }: { customers: CustomerListItem[] }) {
+function CustomerTable({
+    customers,
+    sort,
+}: {
+    customers: CustomerListItem[];
+    sort: ListSort | null;
+}) {
     return (
         <div className="rounded-lg border">
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Customer</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Registered</TableHead>
-                        <TableHead className="text-right">Orders</TableHead>
-                        <TableHead className="text-right">Spent</TableHead>
+                        <SortableHead
+                            column="name"
+                            sort={sort}
+                            onSort={visitSorted}
+                        >
+                            Customer
+                        </SortableHead>
+                        <SortableHead
+                            column="status"
+                            sort={sort}
+                            onSort={visitSorted}
+                        >
+                            Status
+                        </SortableHead>
+                        <SortableHead
+                            column="registered_at"
+                            sort={sort}
+                            onSort={visitSorted}
+                        >
+                            Created at
+                        </SortableHead>
+                        <SortableHead
+                            column="sales_count"
+                            sort={sort}
+                            onSort={visitSorted}
+                            className="text-right"
+                        >
+                            Orders
+                        </SortableHead>
+                        <SortableHead
+                            column="spent_cents"
+                            sort={sort}
+                            onSort={visitSorted}
+                            className="text-right"
+                        >
+                            Spent
+                        </SortableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>

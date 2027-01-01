@@ -21,6 +21,21 @@ function categoryInput(array $overrides = []): array
     ];
 }
 
+/**
+ * Get the names of the categories listed for the given query.
+ *
+ * @param  array<string, mixed>  $query
+ * @return list<string>
+ */
+function listedCategoryNames(array $query = []): array
+{
+    $response = test()->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.categories.index', $query))
+        ->assertOk();
+
+    return array_column($response->inertiaProps('categories.data'), 'name');
+}
+
 describe('access', function () {
     it('redirects guests to the login page', function (string $method, string $route) {
         $category = Category::factory()->create();
@@ -53,6 +68,7 @@ dataset('category endpoints', [
 
 describe('index', function () {
     it('lists categories in tree order with their product counts', function () {
+        $this->travelTo('2026-12-30 08:00:00');
         $second = Category::factory()->inactive()->create(['name' => 'Bags', 'slug' => 'bags', 'position' => 2]);
         $first = Category::factory()->create(['name' => 'Shoes', 'slug' => 'shoes', 'position' => 1]);
         $child = Category::factory()->for($first, 'parent')->create(['name' => 'Boots', 'slug' => 'boots']);
@@ -64,12 +80,50 @@ describe('index', function () {
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('admin/categories/index')
-                ->where('categories', [
-                    ['id' => $first->id, 'name' => 'Shoes', 'depth' => 0, 'slug' => 'shoes', 'is_active' => true, 'position' => 1, 'products_count' => 0, 'children_count' => 1],
-                    ['id' => $child->id, 'name' => 'Boots', 'depth' => 1, 'slug' => 'boots', 'is_active' => true, 'position' => 0, 'products_count' => 1, 'children_count' => 0],
-                    ['id' => $second->id, 'name' => 'Bags', 'depth' => 0, 'slug' => 'bags', 'is_active' => false, 'position' => 2, 'products_count' => 0, 'children_count' => 0],
+                ->where('sort', null)
+                ->where('categories.data', [
+                    ['id' => $first->id, 'name' => 'Shoes', 'depth' => 0, 'parent_name' => null, 'slug' => 'shoes', 'is_active' => true, 'position' => 1, 'products_count' => 0, 'children_count' => 1, 'created_at' => '2026-12-30T08:00:00+00:00'],
+                    ['id' => $child->id, 'name' => 'Boots', 'depth' => 1, 'parent_name' => 'Shoes', 'slug' => 'boots', 'is_active' => true, 'position' => 0, 'products_count' => 1, 'children_count' => 0, 'created_at' => '2026-12-30T08:00:00+00:00'],
+                    ['id' => $second->id, 'name' => 'Bags', 'depth' => 0, 'parent_name' => null, 'slug' => 'bags', 'is_active' => false, 'position' => 2, 'products_count' => 0, 'children_count' => 0, 'created_at' => '2026-12-30T08:00:00+00:00'],
                 ]));
     });
+
+    it('shows 10 categories per page and keeps the sort in the page links', function () {
+        Category::factory()->count(11)->create();
+
+        $response = $this->actingAs(User::factory()->admin()->create())
+            ->get(route('admin.categories.index', ['sort' => 'name', 'direction' => 'desc']))
+            ->assertInertia(fn (Assert $page) => $page->has('categories.data', 10)->where('categories.total', 11));
+
+        expect($response->inertiaProps('categories.next_page_url'))
+            ->toBe(route('admin.categories.index', ['sort' => 'name', 'direction' => 'desc', 'page' => 2]));
+    });
+
+    it('shows the last page when the page is after it', function () {
+        Category::factory()->count(11)->sequence(fn ($sequence) => ['name' => "Category {$sequence->index}", 'position' => $sequence->index])->create();
+
+        expect(listedCategoryNames(['page' => 9]))->toBe(['Category 10']);
+    });
+
+    it('sorts all categories, whatever their parent', function (string $column, array $ascending) {
+        $bags = Category::factory()->create(['name' => 'Bags', 'slug' => 'c', 'position' => 2, 'created_at' => '2026-01-02']);
+        $shoes = Category::factory()->inactive()->create(['name' => 'Shoes', 'slug' => 'a', 'position' => 1, 'created_at' => '2026-01-03']);
+        $boots = Category::factory()->inactive()->for($shoes, 'parent')->create(['name' => 'boots', 'slug' => 'b', 'created_at' => '2026-01-01']);
+        Product::factory()->for($boots)->count(2)->create();
+        Product::factory()->for($bags)->create();
+
+        expect(listedCategoryNames(['sort' => $column]))->toBe($ascending);
+
+        if ($column !== 'is_active') {
+            expect(listedCategoryNames(['sort' => $column, 'direction' => 'desc']))->toBe(array_reverse($ascending));
+        }
+    })->with([
+        'name' => ['name', ['Bags', 'boots', 'Shoes']],
+        'slug' => ['slug', ['Shoes', 'boots', 'Bags']],
+        'products' => ['products_count', ['Shoes', 'Bags', 'boots']],
+        'status' => ['is_active', ['Bags', 'Shoes', 'boots']],
+        'created at' => ['created_at', ['boots', 'Bags', 'Shoes']],
+    ]);
 });
 
 describe('create', function () {
@@ -84,7 +138,7 @@ describe('create', function () {
                 ->component('admin/categories/index')
                 ->where('form', 'create')
                 ->where('category', null)
-                ->has('categories', 2)
+                ->has('categories.data', 2)
                 ->where('parents', [
                     ['id' => $parent->id, 'name' => 'Shoes', 'depth' => 0],
                     ['id' => $child->id, 'name' => 'Boots', 'depth' => 1],
@@ -172,7 +226,7 @@ describe('edit', function () {
             ->assertInertia(fn (Assert $page) => $page
                 ->component('admin/categories/index')
                 ->where('form', 'edit')
-                ->has('categories', 5)
+                ->has('categories.data', 5)
                 ->where('category', [
                     'id' => $category->id,
                     'parent_id' => $root->id,
@@ -258,6 +312,19 @@ describe('update', function () {
         expect($category->refresh()->parent_id)->toBeNull();
     })->with(['itself' => 0, 'child' => 1, 'grandchild' => 2]);
 });
+
+it('returns to the same page and sort after a change', function (string $method, string $route) {
+    $category = Category::factory()->create();
+    $query = ['page' => '2', 'sort' => 'name', 'direction' => 'desc'];
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->{$method}(route($route, [...($route === 'admin.categories.store' ? [] : ['category' => $category]), ...$query]), $method === 'delete' ? [] : categoryInput())
+        ->assertRedirect(route('admin.categories.index', $query));
+})->with([
+    'store' => ['post', 'admin.categories.store'],
+    'update' => ['put', 'admin.categories.update'],
+    'destroy' => ['delete', 'admin.categories.destroy'],
+]);
 
 describe('destroy', function () {
     it('deletes an empty category', function () {

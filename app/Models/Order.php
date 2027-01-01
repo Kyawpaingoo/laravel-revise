@@ -30,6 +30,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int $total_cents
  * @property ShippingAddress $shipping_address
  * @property CarbonImmutable $placed_at
+ * @property CarbonImmutable|null $created_at
  * @property-read User|null $user
  * @property-read Collection<int, OrderItem> $items
  * @property-read Payment|null $payment

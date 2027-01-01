@@ -31,4 +31,16 @@ class IndexCustomerRequest extends FormRequest
             default => null,
         };
     }
+
+    /**
+     * Get the same filter as a flag, or null for all customers.
+     */
+    public function isActive(): ?bool
+    {
+        return match ($this->status()) {
+            'active' => true,
+            'deactivated' => false,
+            null => null,
+        };
+    }
 }

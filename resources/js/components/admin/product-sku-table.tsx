@@ -2,6 +2,7 @@ import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { countCombinations } from '@/components/admin/product-options-draft';
 import SkuRow from '@/components/admin/sku-row';
+import SortableHead from '@/components/admin/sortable-head';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -18,8 +19,9 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { sortRows } from '@/lib/list-sort';
 import { store } from '@/routes/admin/products/skus';
-import type { ProductDetail } from '@/types';
+import type { ListSort, ProductDetail, ProductSku } from '@/types';
 
 function generateHint(missing: number, hasUnsavedOptions: boolean): string {
     if (hasUnsavedOptions) {
@@ -31,6 +33,12 @@ function generateHint(missing: number, hasUnsavedOptions: boolean): string {
     }
 
     return `${missing} ${missing === 1 ? 'combination has' : 'combinations have'} no SKU yet. New SKUs start inactive, without a price or stock.`;
+}
+
+function sortValue(sku: ProductSku, column: string) {
+    return column === 'variant'
+        ? sku.option_labels.join(' / ')
+        : sku[column as Exclude<keyof ProductSku, 'option_labels'>];
 }
 
 export default function ProductSkuTable({
@@ -45,6 +53,7 @@ export default function ProductSkuTable({
     onBusyChange: (isBusy: boolean) => void;
 }) {
     const [isGenerating, setIsGenerating] = useState(false);
+    const [sort, setSort] = useState<ListSort | null>(null);
     const missing = Math.max(
         0,
         countCombinations(product.options) - product.skus.length,
@@ -96,30 +105,75 @@ export default function ProductSkuTable({
                 </div>
 
                 {product.skus.length > 0 && (
-                    <Table className="max-xl:block">
+                    <Table className="max-xl:block xl:[&_th]:px-1.5">
                         <TableHeader className="max-xl:hidden">
                             <TableRow>
-                                <TableHead>Variant</TableHead>
-                                <TableHead>Code</TableHead>
-                                <TableHead>Price (Ks)</TableHead>
-                                <TableHead>Compare-at (Ks)</TableHead>
-                                <TableHead>Stock</TableHead>
-                                <TableHead>Active</TableHead>
+                                <SortableHead
+                                    column="variant"
+                                    sort={sort}
+                                    onSort={setSort}
+                                >
+                                    Variant
+                                </SortableHead>
+                                <SortableHead
+                                    column="code"
+                                    sort={sort}
+                                    onSort={setSort}
+                                >
+                                    Code
+                                </SortableHead>
+                                <SortableHead
+                                    column="price_cents"
+                                    sort={sort}
+                                    onSort={setSort}
+                                >
+                                    Price (Ks)
+                                </SortableHead>
+                                <SortableHead
+                                    column="compare_at_price_cents"
+                                    sort={sort}
+                                    onSort={setSort}
+                                >
+                                    Compare-at (Ks)
+                                </SortableHead>
+                                <SortableHead
+                                    column="stock"
+                                    sort={sort}
+                                    onSort={setSort}
+                                >
+                                    Stock
+                                </SortableHead>
+                                <SortableHead
+                                    column="is_active"
+                                    sort={sort}
+                                    onSort={setSort}
+                                >
+                                    Active
+                                </SortableHead>
+                                <SortableHead
+                                    column="created_at"
+                                    sort={sort}
+                                    onSort={setSort}
+                                >
+                                    Created at
+                                </SortableHead>
                                 <TableHead>
                                     <span className="sr-only">Actions</span>
                                 </TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody className="max-xl:grid max-xl:gap-4">
-                            {product.skus.map((sku) => (
-                                <SkuRow
-                                    key={sku.id}
-                                    productId={product.id}
-                                    sku={sku}
-                                    isBusy={isBusy}
-                                    onBusyChange={onBusyChange}
-                                />
-                            ))}
+                            {sortRows(product.skus, sort, sortValue).map(
+                                (sku) => (
+                                    <SkuRow
+                                        key={sku.id}
+                                        productId={product.id}
+                                        sku={sku}
+                                        isBusy={isBusy}
+                                        onBusyChange={onBusyChange}
+                                    />
+                                ),
+                            )}
                         </TableBody>
                     </Table>
                 )}

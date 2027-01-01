@@ -63,6 +63,34 @@ it('lists every order, newest first, also those of deactivated customers', funct
             ->where('orders.data.1.customer_name', $old->user->name));
 });
 
+it('shows 10 orders per page', function () {
+    foreach (range(1, 11) as $ignored) {
+        orderWith();
+    }
+
+    expect(listedOrderNumbers())->toHaveCount(10)
+        ->and(listedOrderNumbers(['page' => 2]))->toHaveCount(1);
+});
+
+it('sorts by every column', function (string $column, array $ascending) {
+    $aye = User::factory()->create(['name' => 'aye']);
+    $bo = User::factory()->create(['name' => 'Bo']);
+    orderWith(['number' => 'A', 'user_id' => $bo->id, 'status' => OrderStatus::Shipped, 'total_cents' => 200, 'placed_at' => '2026-01-01', 'created_at' => '2026-01-02'], ['quantity' => 3]);
+    orderWith(['number' => 'B', 'user_id' => $aye->id, 'status' => OrderStatus::Paid, 'total_cents' => 100, 'placed_at' => '2026-01-02', 'created_at' => '2026-01-01'], ['quantity' => 5]);
+    $bo->delete();
+
+    expect(listedOrderNumbers(['sort' => $column]))->toBe($ascending)
+        ->and(listedOrderNumbers(['sort' => $column, 'direction' => 'desc']))->toBe(array_reverse($ascending));
+})->with([
+    'number' => ['number', ['A', 'B']],
+    'placed' => ['placed_at', ['A', 'B']],
+    'customer' => ['customer_name', ['B', 'A']],
+    'status' => ['status', ['B', 'A']],
+    'items' => ['units_count', ['A', 'B']],
+    'total' => ['total_cents', ['B', 'A']],
+    'created at' => ['created_at', ['B', 'A']],
+]);
+
 it('filters by status and number', function () {
     $paid = orderWith(['number' => 'ORD-1_A', 'status' => OrderStatus::Paid]);
     $pending = orderWith(['number' => 'ORD-12A']);

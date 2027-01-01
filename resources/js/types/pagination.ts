@@ -1,3 +1,6 @@
+/** The column a list is sorted by; null where used means its own order. */
+export type ListSort = { column: string; direction: 'asc' | 'desc' };
+
 /** A Laravel LengthAwarePaginator serialized to JSON. */
 export type Paginated<T> = {
     data: T[];

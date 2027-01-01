@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CategoryImportController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductImageController;
+use App\Http\Controllers\Admin\ProductImportController;
 use App\Http\Controllers\Admin\ProductOptionController;
 use App\Http\Controllers\Admin\ProductSkuController;
 use App\Http\Controllers\Admin\SalesReportController;
@@ -51,18 +53,35 @@ Route::middleware(['auth', 'verified', 'can:access-admin'])
         Route::get('/', DashboardController::class)->name('dashboard');
 
         Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
+        Route::get('orders/export.xlsx', [AdminOrderController::class, 'download'])->name('orders.download');
         Route::get('orders/{order:number}', [AdminOrderController::class, 'show'])->name('orders.show');
         Route::patch('orders/{order:number}', [AdminOrderController::class, 'update'])->name('orders.update');
 
         Route::get('sales-report', [SalesReportController::class, 'show'])->name('sales-report.show');
         Route::get('sales-report/days.csv', [SalesReportController::class, 'exportDays'])->name('sales-report.days');
         Route::get('sales-report/skus.csv', [SalesReportController::class, 'exportSkus'])->name('sales-report.skus');
+        Route::get('sales-report/report.xlsx', [SalesReportController::class, 'exportWorkbook'])->name('sales-report.workbook');
 
         Route::prefix('customers')->name('customers.')->group(function () {
             Route::get('/', [CustomerController::class, 'index'])->name('index');
+            Route::get('export.xlsx', [CustomerController::class, 'download'])->name('download');
             Route::get('{customer}', [CustomerController::class, 'show'])->withTrashed()->name('show');
             Route::delete('{customer}', [CustomerController::class, 'destroy'])->name('destroy');
             Route::post('{customer}/restore', [CustomerController::class, 'restore'])->withTrashed()->name('restore');
+        });
+
+        Route::prefix('categories')->name('categories.')->group(function () {
+            Route::get('export.xlsx', [CategoryController::class, 'download'])->name('download');
+            Route::get('import', [CategoryController::class, 'createImport'])->name('imports.create');
+            Route::post('import', [CategoryImportController::class, 'store'])->name('imports.store');
+            Route::get('import/sample.xlsx', [CategoryImportController::class, 'sample'])->name('imports.sample');
+        });
+
+        Route::prefix('products')->name('products.')->group(function () {
+            Route::get('export.xlsx', [ProductController::class, 'download'])->name('download');
+            Route::get('import', [ProductController::class, 'createImport'])->name('imports.create');
+            Route::post('import', [ProductImportController::class, 'store'])->name('imports.store');
+            Route::get('import/sample.xlsx', [ProductImportController::class, 'sample'])->name('imports.sample');
         });
 
         Route::resource('categories', CategoryController::class)->except('show');

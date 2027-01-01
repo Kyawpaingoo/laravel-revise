@@ -6,7 +6,11 @@ import type {
     ShippingAddress,
 } from './shop';
 
-export type AdminOrderListItem = OrderListItem & {
+export type CustomerOrderListItem = OrderListItem & {
+    created_at: string | null;
+};
+
+export type AdminOrderListItem = CustomerOrderListItem & {
     /** Null when the account no longer exists. */
     customer_name: string | null;
 };

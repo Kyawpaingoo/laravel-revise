@@ -6,11 +6,18 @@ import type { Paginated } from '@/types';
 
 export type PaginationProps = ComponentProps<'nav'> & {
     page: Omit<Paginated<unknown>, 'data'>;
+    /** Also show the number of rows when they all fit on one page. */
+    showSinglePage?: boolean;
 };
 
 /** Previous/next navigation for a Laravel length-aware paginator. */
-export function Pagination({ page, className, ...props }: PaginationProps) {
-    if (page.last_page <= 1) {
+export function Pagination({
+    page,
+    showSinglePage = false,
+    className,
+    ...props
+}: PaginationProps) {
+    if (page.total === 0 || (page.last_page <= 1 && !showSinglePage)) {
         return null;
     }
 

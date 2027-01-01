@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Services\ReportCache;
 use App\Support\DateRange;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * @phpstan-type TopProduct array{product_name: string, quantity: int, revenue_cents: int}
@@ -19,11 +20,12 @@ class ListTopProducts
      *
      * Names come from the order items, so deleted products are included.
      *
+     * @param  int|null  $limit  Null lists every product sold.
      * @return list<TopProduct>
      */
-    public function handle(DateRange $range, int $limit = 10): array
+    public function handle(DateRange $range, ?int $limit = 10): array
     {
-        return $this->cache->remember("top-products:{$range->from->toDateString()}:{$range->to->toDateString()}:{$limit}", fn (): array => array_values(
+        return $this->cache->remember("top-products:{$range->from->toDateString()}:{$range->to->toDateString()}:".($limit ?? 'all'), fn (): array => array_values(
             OrderItem::query()
                 ->whereIn('order_id', Order::query()->select('id')->sales()->placedWithin($range))
                 ->select('product_name')
@@ -31,7 +33,7 @@ class ListTopProducts
                 ->groupBy('product_name')
                 ->orderByDesc('revenue_cents')
                 ->orderBy('product_name')
-                ->limit($limit)
+                ->when($limit !== null, fn (Builder $query) => $query->limit((int) $limit))
                 ->toBase()
                 ->get()
                 ->map(fn (object $row): array => [

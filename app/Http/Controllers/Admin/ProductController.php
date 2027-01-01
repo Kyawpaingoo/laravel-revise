@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\Catalog\CreateProduct;
+use App\Actions\Catalog\ImportProducts;
 use App\Actions\Catalog\ListCategoryTree;
 use App\Actions\Catalog\ListProducts;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\IndexProductRequest;
 use App\Http\Requests\Admin\StoreProductRequest;
+use App\Http\Requests\Admin\UpdateProductOptionsRequest;
 use App\Http\Requests\Admin\UpdateProductRequest;
 use App\Models\Category;
 use App\Models\Product;
@@ -15,11 +17,17 @@ use App\Models\ProductImage;
 use App\Models\ProductOption;
 use App\Models\ProductOptionValue;
 use App\Models\Sku;
+use App\Support\DateRange;
+use App\Support\Excel;
+use App\Support\ListSort;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProductController extends Controller
 {
@@ -28,10 +36,53 @@ class ProductController extends Controller
      */
     public function index(IndexProductRequest $request, ListCategoryTree $listCategoryTree, ListProducts $listProducts): Response
     {
+        return $this->renderIndex($request, $listCategoryTree, $listProducts);
+    }
+
+    /**
+     * Show the form for importing products.
+     */
+    public function createImport(IndexProductRequest $request, ListCategoryTree $listCategoryTree, ListProducts $listProducts): Response
+    {
+        Gate::authorize('create', Product::class);
+
+        return $this->renderIndex($request, $listCategoryTree, $listProducts, 'import');
+    }
+
+    /**
+     * Download the products that match the filters, on all pages, in the format
+     * that can be imported.
+     */
+    public function download(IndexProductRequest $request, ListCategoryTree $listCategoryTree, ListProducts $listProducts): StreamedResponse
+    {
+        $products = $listProducts->query(
+            $request->search(),
+            $this->categoryIdsWithin($listCategoryTree->handle(), $request->categoryId()),
+            $request->status(),
+            ListSort::fromRequest($request, ListProducts::SORTABLE),
+        )->with(['options', 'skus.optionValues']);
+
+        return Excel::download('products-'.DateRange::today()->toDateString().'.xlsx', [[
+            'name' => 'Products',
+            'header' => [...array_values(ImportProducts::COLUMNS), 'Category', 'Created at'],
+            'rows' => $products->lazy(200)->flatMap($this->exportRows(...)),
+        ]]);
+    }
+
+    /**
+     * Render the list, with the import form open over it if given.
+     *
+     * @param  'import'|null  $form
+     */
+    protected function renderIndex(IndexProductRequest $request, ListCategoryTree $listCategoryTree, ListProducts $listProducts, ?string $form = null): Response
+    {
         $categoryTree = $listCategoryTree->handle();
         $categoryIds = $this->categoryIdsWithin($categoryTree, $request->categoryId());
 
-        $products = $listProducts->handle($request->search(), $categoryIds, $request->status())
+        $sort = ListSort::fromRequest($request, ListProducts::SORTABLE);
+
+        $products = $listProducts->handle($request->search(), $categoryIds, $request->status(), $sort)
+            ->withPath(route('admin.products.index'))
             ->withQueryString()
             ->through(fn (Product $product): array => [
                 'id' => $product->id,
@@ -42,15 +93,18 @@ class ProductController extends Controller
                 'image_url' => $product->images->first()?->url(),
                 'skus_count' => (int) $product->getAttribute('skus_count'),
                 'total_stock' => (int) $product->getAttribute('skus_sum_stock'),
+                'created_at' => $product->created_at?->toIso8601String(),
             ]);
 
         return Inertia::render('admin/products/index', [
+            'form' => $form,
             'products' => $products,
             'filters' => [
                 'search' => $request->search(),
                 'category' => $categoryIds === null ? null : $request->categoryId(),
                 'status' => $request->status(),
             ],
+            'sort' => $sort,
             'categories' => $this->categoryOptions($categoryTree),
         ]);
     }
@@ -164,6 +218,36 @@ class ProductController extends Controller
     }
 
     /**
+     * List the product's SKUs as rows of the import sheet. A product without
+     * SKUs gets one row.
+     *
+     * @return list<list<bool|int|float|string|CarbonInterface|null>>
+     */
+    protected function exportRows(Product $product): array
+    {
+        $options = $product->options->pad(UpdateProductOptionsRequest::MAX_OPTIONS, null);
+
+        return array_map(fn (?Sku $sku): array => [
+            $product->name,
+            $product->slug,
+            $product->category?->slug,
+            $product->description,
+            Str::ucfirst($product->status->value),
+            ...$options->flatMap(fn (?ProductOption $option): array => [
+                $option?->name,
+                $sku?->optionValues->firstWhere('product_option_id', $option?->id)?->value,
+            ]),
+            $sku?->code,
+            $sku === null ? null : Excel::amount($sku->price_cents),
+            $sku?->compare_at_price_cents === null ? null : Excel::amount($sku->compare_at_price_cents),
+            $sku?->stock,
+            $sku?->is_active,
+            $product->category?->name,
+            $product->created_at,
+        ], $product->skus->isEmpty() ? [null] : array_values($product->skus->all()));
+    }
+
+    /**
      * Build the product payload of the edit page.
      *
      * @return array<string, mixed>
@@ -206,6 +290,7 @@ class ProductController extends Controller
                 'compare_at_price_cents' => $sku->compare_at_price_cents,
                 'stock' => $sku->stock,
                 'is_active' => $sku->is_active,
+                'created_at' => $sku->created_at?->toIso8601String(),
                 'option_labels' => $sku->optionValues
                     ->sortBy(fn (ProductOptionValue $value): int => $optionOrder[$value->product_option_id] ?? PHP_INT_MAX)
                     ->pluck('value')

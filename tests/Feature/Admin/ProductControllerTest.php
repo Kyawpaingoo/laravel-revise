@@ -79,6 +79,7 @@ it('forbids customers', function (string $method, string $route, bool $needsProd
 
 describe('index', function () {
     it('lists products with their first image, SKU count and total stock', function () {
+        $this->travelTo('2026-12-30 08:00:00');
         $category = Category::factory()->create(['name' => 'Shirts']);
         $product = Product::factory()->for($category)->active()->create(['name' => 'Linen Shirt', 'slug' => 'linen-shirt']);
         ProductImage::factory()->for($product)->create(['path' => 'products/second.jpg', 'position' => 1]);
@@ -96,6 +97,7 @@ describe('index', function () {
                 'image_url' => Storage::disk(ProductImage::disk())->url('products/first.jpg'),
                 'skus_count' => 2,
                 'total_stock' => 7,
+                'created_at' => '2026-12-30T08:00:00+00:00',
             ]])
             ->where('filters', ['search' => '', 'category' => null, 'status' => null])
             ->where('categories', [['id' => $category->id, 'name' => 'Shirts', 'depth' => 0]]));
@@ -120,16 +122,45 @@ describe('index', function () {
         expect(listedProductNames([]))->toBe(['Newest', 'Tied B', 'Tied A', 'Old']);
     });
 
-    it('shows 20 products per page and keeps the filters in the page links', function () {
-        Product::factory()->for(Category::factory())->count(21)->create();
+    it('shows 10 products per page and keeps the filters in the page links', function () {
+        Product::factory()->for(Category::factory())->count(11)->create();
 
         $response = visitProducts(['status' => 'draft']);
 
         $response->assertInertia(fn (Assert $page) => $page
-            ->has('products.data', 20)
-            ->where('products.total', 21));
+            ->has('products.data', 10)
+            ->where('products.total', 11));
         expect($response->inertiaProps('products.next_page_url'))->toContain('status=draft')->toContain('page=2');
     });
+
+    it('sorts by every column', function (string $column, array $ascending) {
+        $hats = Category::factory()->create(['name' => 'hats']);
+        $shirts = Category::factory()->create(['name' => 'Shirts']);
+        $a = Product::factory()->for($shirts)->create(['name' => 'apron', 'created_at' => '2026-01-02']);
+        $b = Product::factory()->for($hats)->active()->create(['name' => 'Beret', 'created_at' => '2026-01-01']);
+        Sku::factory()->for($a)->create(['stock' => 9]);
+        Sku::factory()->for($b)->count(2)->create(['stock' => 2]);
+
+        expect(listedProductNames(['sort' => $column]))->toBe($ascending)
+            ->and(listedProductNames(['sort' => $column, 'direction' => 'desc']))->toBe(array_reverse($ascending));
+    })->with([
+        'name' => ['name', ['apron', 'Beret']],
+        'category' => ['category_name', ['Beret', 'apron']],
+        'status' => ['status', ['Beret', 'apron']],
+        'SKUs' => ['skus_count', ['apron', 'Beret']],
+        'stock' => ['total_stock', ['Beret', 'apron']],
+        'created at' => ['created_at', ['Beret', 'apron']],
+    ]);
+
+    it('ignores a sort it cannot use', function (array $query) {
+        Product::factory()->create(['name' => 'Old', 'created_at' => '2026-01-01']);
+        Product::factory()->create(['name' => 'New', 'created_at' => '2026-01-02']);
+
+        expect(listedProductNames($query))->toBe(['New', 'Old']);
+    })->with([
+        'unknown column' => [['sort' => 'description']],
+        'array' => [['sort' => ['name']]],
+    ]);
 
     it('searches names and SKU codes in any letter case', function (string $search) {
         $match = Product::factory()->create(['name' => 'Linen Shirt']);
@@ -366,6 +397,7 @@ describe('edit', function () {
                         'compare_at_price_cents' => 45000,
                         'stock' => 5,
                         'is_active' => true,
+                        'created_at' => $sku->created_at->toIso8601String(),
                         'option_labels' => ['M', 'Black'],
                     ]],
                 ]));

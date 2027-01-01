@@ -9,7 +9,14 @@ use App\Models\Product;
 use App\Models\Sku;
 use App\Services\Payments\JsonWebToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Testing\TestResponse;
+use OpenSpout\Common\Entity\Cell;
+use OpenSpout\Common\Entity\Row;
+use OpenSpout\Common\Entity\Style\Style;
+use OpenSpout\Reader\XLSX\Reader;
+use OpenSpout\Writer\XLSX\Writer;
 use Tests\TestCase;
 
 /*
@@ -107,4 +114,55 @@ function orderWith(array $order = [], array $item = []): Order
     ]);
 
     return $order;
+}
+
+/**
+ * Read a downloaded workbook as rows of values by sheet name.
+ *
+ * @return array<string, list<list<mixed>>>
+ */
+function workbookSheets(TestResponse $response): array
+{
+    $response->assertOk()->assertDownload();
+
+    $path = (string) tempnam(sys_get_temp_dir(), 'xlsx');
+    file_put_contents($path, $response->streamedContent());
+
+    $reader = new Reader;
+    $reader->open($path);
+    $sheets = [];
+
+    foreach ($reader->getSheetIterator() as $sheet) {
+        foreach ($sheet->getRowIterator() as $row) {
+            $sheets[$sheet->getName()][] = array_values($row->toArray());
+        }
+    }
+
+    $reader->close();
+    unlink($path);
+
+    return $sheets;
+}
+
+/**
+ * Create an uploaded workbook with one sheet.
+ *
+ * @param  list<list<mixed>>  $rows  The first one has the headings.
+ */
+function workbookUpload(array $rows): UploadedFile
+{
+    $path = (string) tempnam(sys_get_temp_dir(), 'xlsx');
+    $writer = new Writer;
+    $writer->openToFile($path);
+
+    foreach ($rows as $row) {
+        $writer->addRow(new Row(array_map(fn (mixed $value): Cell => Cell::fromValue(
+            $value,
+            $value instanceof DateTimeInterface ? new Style(format: 'yyyy-mm-dd') : null,
+        ), $row)));
+    }
+
+    $writer->close();
+
+    return new UploadedFile($path, 'import.xlsx', test: true);
 }

@@ -74,6 +74,46 @@ it('searches names and emails and filters by status', function () {
         ->and(listedCustomerNames(['status' => 'nope']))->toHaveCount(2);
 });
 
+it('shows 10 customers per page', function () {
+    User::factory()->count(11)->create();
+
+    expect(listedCustomerNames())->toHaveCount(10)
+        ->and(listedCustomerNames(['page' => 2]))->toHaveCount(1);
+});
+
+it('sorts customers by every column', function (string $column, array $ascending) {
+    $aye = User::factory()->create(['name' => 'aye', 'created_at' => '2026-01-02']);
+    $bo = User::factory()->create(['name' => 'Bo', 'created_at' => '2026-01-01']);
+    orderWith(['user_id' => $aye->id, 'status' => OrderStatus::Paid, 'total_cents' => 90000]);
+    orderWith(['user_id' => $bo->id, 'status' => OrderStatus::Paid, 'total_cents' => 1000]);
+    orderWith(['user_id' => $bo->id, 'status' => OrderStatus::Paid, 'total_cents' => 1000]);
+    orderWith(['user_id' => $bo->id, 'total_cents' => 500000]);
+    $aye->delete();
+
+    expect(listedCustomerNames(['sort' => $column]))->toBe($ascending)
+        ->and(listedCustomerNames(['sort' => $column, 'direction' => 'desc']))->toBe(array_reverse($ascending));
+})->with([
+    'name' => ['name', ['aye', 'Bo']],
+    'status' => ['status', ['Bo', 'aye']],
+    'created at' => ['registered_at', ['Bo', 'aye']],
+    'orders' => ['sales_count', ['aye', 'Bo']],
+    'spent' => ['spent_cents', ['Bo', 'aye']],
+]);
+
+it('sorts the orders of a customer and keeps the sort in the page links', function () {
+    $customer = User::factory()->create();
+    foreach (range(1, 11) as $total) {
+        orderWith(['user_id' => $customer->id, 'total_cents' => $total * 100]);
+    }
+    orderWith(['total_cents' => 1]);
+
+    $response = $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.customers.show', ['customer' => $customer, 'sort' => 'total_cents']));
+
+    expect(array_column($response->inertiaProps('orders.data'), 'total_cents'))->toBe(range(100, 1000, 100))
+        ->and($response->inertiaProps('orders.next_page_url'))->toContain('sort=total_cents');
+});
+
 it('shows a customer with only their own orders', function (bool $isActive) {
     $customer = User::factory()->create();
     $order = orderWith(['user_id' => $customer->id, 'status' => OrderStatus::Paid, 'total_cents' => 12345]);

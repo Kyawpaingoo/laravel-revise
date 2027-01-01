@@ -1,6 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
+import SortableHead from '@/components/admin/sortable-head';
 import ConfirmDialog from '@/components/confirm-dialog';
 import EmptyState from '@/components/empty-state';
 import OrderStatusBadge from '@/components/order-status-badge';
@@ -12,23 +13,30 @@ import {
     Table,
     TableBody,
     TableCell,
-    TableHead,
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
 import AdminLayout from '@/layouts/admin-layout';
 import { formatDateTime } from '@/lib/date';
+import { visitSorted } from '@/lib/list-sort';
 import { formatMoney } from '@/lib/money';
 import { destroy, index, restore, show } from '@/routes/admin/customers';
 import { show as showOrder } from '@/routes/admin/orders';
-import type { CustomerDetail, OrderListItem, Paginated } from '@/types';
+import type {
+    CustomerDetail,
+    CustomerOrderListItem,
+    ListSort,
+    Paginated,
+} from '@/types';
 
 export default function CustomerShow({
     customer,
     orders,
+    sort,
 }: {
     customer: CustomerDetail;
-    orders: Paginated<OrderListItem>;
+    orders: Paginated<CustomerOrderListItem>;
+    sort: ListSort | null;
 }) {
     return (
         <>
@@ -91,9 +99,9 @@ export default function CustomerShow({
                         hasOrders={orders.total > 0}
                     />
                 ) : (
-                    <OrderHistory orders={orders.data} />
+                    <OrderHistory orders={orders.data} sort={sort} />
                 )}
-                <Pagination page={orders} />
+                <Pagination page={orders} showSinglePage />
             </section>
         </>
     );
@@ -180,17 +188,62 @@ function NoOrders({
     );
 }
 
-function OrderHistory({ orders }: { orders: OrderListItem[] }) {
+function OrderHistory({
+    orders,
+    sort,
+}: {
+    orders: CustomerOrderListItem[];
+    sort: ListSort | null;
+}) {
     return (
         <div className="rounded-lg border">
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Order</TableHead>
-                        <TableHead>Placed</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead className="text-right">Items</TableHead>
-                        <TableHead className="text-right">Total</TableHead>
+                        <SortableHead
+                            column="number"
+                            sort={sort}
+                            onSort={visitSorted}
+                        >
+                            Order
+                        </SortableHead>
+                        <SortableHead
+                            column="placed_at"
+                            sort={sort}
+                            onSort={visitSorted}
+                        >
+                            Placed
+                        </SortableHead>
+                        <SortableHead
+                            column="status"
+                            sort={sort}
+                            onSort={visitSorted}
+                        >
+                            Status
+                        </SortableHead>
+                        <SortableHead
+                            column="units_count"
+                            sort={sort}
+                            onSort={visitSorted}
+                            className="text-right"
+                        >
+                            Items
+                        </SortableHead>
+                        <SortableHead
+                            column="total_cents"
+                            sort={sort}
+                            onSort={visitSorted}
+                            className="text-right"
+                        >
+                            Total
+                        </SortableHead>
+                        <SortableHead
+                            column="created_at"
+                            sort={sort}
+                            onSort={visitSorted}
+                        >
+                            Created at
+                        </SortableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -215,6 +268,10 @@ function OrderHistory({ orders }: { orders: OrderListItem[] }) {
                             </TableCell>
                             <TableCell className="text-right tabular-nums">
                                 {formatMoney(order.total_cents)}
+                            </TableCell>
+                            <TableCell className="whitespace-nowrap">
+                                {order.created_at &&
+                                    formatDateTime(order.created_at)}
                             </TableCell>
                         </TableRow>
                     ))}

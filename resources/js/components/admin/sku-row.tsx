@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { TableCell, TableRow } from '@/components/ui/table';
+import { formatDateTime } from '@/lib/date';
 import { centsToInput, inputToCents } from '@/lib/money';
 import { cn } from '@/lib/utils';
 import { destroy, update } from '@/routes/admin/products/skus';
@@ -123,7 +124,7 @@ export default function SkuRow({
 
     const variant = sku.option_labels.join(' / ') || 'Default';
     const formId = `${id}-form`;
-    const cellClassName = 'max-xl:p-0 xl:align-top';
+    const cellClassName = 'max-xl:p-0 xl:px-1.5 xl:align-top';
 
     function edit(changes: SkuEdits, field: string) {
         setEdits((current) => ({ ...current, ...changes }));
@@ -213,7 +214,7 @@ export default function SkuRow({
             >
                 {variant}
             </TableCell>
-            <TableCell className={cn(cellClassName, 'xl:min-w-56')}>
+            <TableCell className={cn(cellClassName, 'xl:min-w-36')}>
                 <SkuField
                     label="Code"
                     form={formId}
@@ -228,7 +229,7 @@ export default function SkuRow({
                     }
                 />
             </TableCell>
-            <TableCell className={cn(cellClassName, 'xl:min-w-32')}>
+            <TableCell className={cn(cellClassName, 'xl:min-w-28')}>
                 <SkuField
                     label="Price (Ks)"
                     form={formId}
@@ -242,7 +243,7 @@ export default function SkuRow({
                     }
                 />
             </TableCell>
-            <TableCell className={cn(cellClassName, 'xl:min-w-32')}>
+            <TableCell className={cn(cellClassName, 'xl:min-w-28')}>
                 <SkuField
                     label="Compare-at price (Ks)"
                     form={formId}
@@ -260,7 +261,7 @@ export default function SkuRow({
                     }
                 />
             </TableCell>
-            <TableCell className={cn(cellClassName, 'xl:min-w-28')}>
+            <TableCell className={cn(cellClassName, 'xl:min-w-24')}>
                 <SkuField
                     label="Stock"
                     form={formId}
@@ -296,6 +297,14 @@ export default function SkuRow({
                     <span className="xl:sr-only">Active</span>
                 </Label>
                 <InputError message={errors.is_active} />
+            </TableCell>
+            <TableCell
+                className={cn(cellClassName, 'text-sm xl:min-w-24 xl:pt-3')}
+            >
+                <span className="text-muted-foreground xl:sr-only">
+                    Created at{' '}
+                </span>
+                {sku.created_at && formatDateTime(sku.created_at)}
             </TableCell>
             <TableCell className={cn(cellClassName, 'sm:max-xl:col-span-2')}>
                 <form

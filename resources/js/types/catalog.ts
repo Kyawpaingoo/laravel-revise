@@ -13,6 +13,9 @@ export type CategoryListItem = CategoryOption & {
     position: number;
     products_count: number;
     children_count: number;
+    /** Null for a top-level category. */
+    parent_name: string | null;
+    created_at: string | null;
 };
 
 export type CategoryFormData = {
@@ -34,6 +37,7 @@ export type ProductListItem = {
     skus_count: number;
     /** Sum of stock over all of the product's SKUs. */
     total_stock: number;
+    created_at: string | null;
 };
 
 export type ProductImage = {
@@ -61,6 +65,7 @@ export type ProductSku = {
     compare_at_price_cents: number | null;
     stock: number;
     is_active: boolean;
+    created_at: string | null;
     /** Value labels in option order, e.g. ["M", "Black"]; empty without options. */
     option_labels: string[];
 };

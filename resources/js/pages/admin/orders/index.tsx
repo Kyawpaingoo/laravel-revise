@@ -1,6 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import type { ReactNode, SubmitEvent } from 'react';
+import SortableHead from '@/components/admin/sortable-head';
 import EmptyState from '@/components/empty-state';
 import OrderStatusBadge from '@/components/order-status-badge';
 import { orderStatusLabels } from '@/lib/order-status';
@@ -13,15 +14,20 @@ import {
     Table,
     TableBody,
     TableCell,
-    TableHead,
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
 import AdminLayout from '@/layouts/admin-layout';
 import { formatDateTime } from '@/lib/date';
+import { sortQuery, visitSorted } from '@/lib/list-sort';
 import { formatMoney } from '@/lib/money';
-import { index, show } from '@/routes/admin/orders';
-import type { AdminOrderListItem, OrderStatus, Paginated } from '@/types';
+import { download, index, show } from '@/routes/admin/orders';
+import type {
+    AdminOrderListItem,
+    ListSort,
+    OrderStatus,
+    Paginated,
+} from '@/types';
 
 type Filters = {
     search: string;
@@ -33,9 +39,11 @@ type Filters = {
 export default function OrdersIndex({
     orders,
     filters,
+    sort,
 }: {
     orders: Paginated<AdminOrderListItem>;
     filters: Filters;
+    sort: ListSort | null;
 }) {
     const isFiltered =
         filters.search !== '' ||
@@ -48,12 +56,32 @@ export default function OrdersIndex({
             <Head title="Orders" />
 
             <div className="flex flex-col gap-6">
-                <h1 className="text-2xl font-semibold tracking-tight">
-                    Orders
-                </h1>
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                    <h1 className="text-2xl font-semibold tracking-tight">
+                        Orders
+                    </h1>
+                    <a
+                        href={download.url({
+                            query: {
+                                search: filters.search || undefined,
+                                status: filters.status ?? undefined,
+                                from: filters.from ?? undefined,
+                                to: filters.to ?? undefined,
+                                ...sortQuery(sort),
+                            },
+                        })}
+                        className={buttonVariants({ variant: 'outline' })}
+                    >
+                        Export Excel
+                    </a>
+                </div>
 
                 {(isFiltered || orders.total > 0) && (
-                    <OrderFilters filters={filters} isFiltered={isFiltered} />
+                    <OrderFilters
+                        filters={filters}
+                        sort={sort}
+                        isFiltered={isFiltered}
+                    />
                 )}
 
                 {orders.data.length === 0 ? (
@@ -62,10 +90,10 @@ export default function OrdersIndex({
                         hasOrders={orders.total > 0}
                     />
                 ) : (
-                    <OrderTable orders={orders.data} />
+                    <OrderTable orders={orders.data} sort={sort} />
                 )}
 
-                <Pagination page={orders} />
+                <Pagination page={orders} showSinglePage />
             </div>
         </>
     );
@@ -75,9 +103,11 @@ OrdersIndex.layout = (page: ReactNode) => <AdminLayout>{page}</AdminLayout>;
 
 function OrderFilters({
     filters,
+    sort,
     isFiltered,
 }: {
     filters: Filters;
+    sort: ListSort | null;
     isFiltered: boolean;
 }) {
     const [values, setValues] = useState(filters);
@@ -91,6 +121,7 @@ function OrderFilters({
                     status: next.status ?? undefined,
                     from: next.from ?? undefined,
                     to: next.to ?? undefined,
+                    ...sortQuery(sort),
                 },
             }),
             {},
@@ -231,18 +262,69 @@ function NoOrders({
     );
 }
 
-function OrderTable({ orders }: { orders: AdminOrderListItem[] }) {
+function OrderTable({
+    orders,
+    sort,
+}: {
+    orders: AdminOrderListItem[];
+    sort: ListSort | null;
+}) {
     return (
         <div className="rounded-lg border">
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Order</TableHead>
-                        <TableHead>Placed</TableHead>
-                        <TableHead>Customer</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead className="text-right">Items</TableHead>
-                        <TableHead className="text-right">Total</TableHead>
+                        <SortableHead
+                            column="number"
+                            sort={sort}
+                            onSort={visitSorted}
+                        >
+                            Order
+                        </SortableHead>
+                        <SortableHead
+                            column="placed_at"
+                            sort={sort}
+                            onSort={visitSorted}
+                        >
+                            Placed
+                        </SortableHead>
+                        <SortableHead
+                            column="customer_name"
+                            sort={sort}
+                            onSort={visitSorted}
+                        >
+                            Customer
+                        </SortableHead>
+                        <SortableHead
+                            column="status"
+                            sort={sort}
+                            onSort={visitSorted}
+                        >
+                            Status
+                        </SortableHead>
+                        <SortableHead
+                            column="units_count"
+                            sort={sort}
+                            onSort={visitSorted}
+                            className="text-right"
+                        >
+                            Items
+                        </SortableHead>
+                        <SortableHead
+                            column="total_cents"
+                            sort={sort}
+                            onSort={visitSorted}
+                            className="text-right"
+                        >
+                            Total
+                        </SortableHead>
+                        <SortableHead
+                            column="created_at"
+                            sort={sort}
+                            onSort={visitSorted}
+                        >
+                            Created at
+                        </SortableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -274,6 +356,10 @@ function OrderTable({ orders }: { orders: AdminOrderListItem[] }) {
                             </TableCell>
                             <TableCell className="text-right tabular-nums">
                                 {formatMoney(order.total_cents)}
+                            </TableCell>
+                            <TableCell className="whitespace-nowrap">
+                                {order.created_at &&
+                                    formatDateTime(order.created_at)}
                             </TableCell>
                         </TableRow>
                     ))}

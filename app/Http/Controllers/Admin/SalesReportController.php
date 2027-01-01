@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SalesReportRequest;
 use App\Support\Csv;
 use App\Support\DateRange;
+use App\Support\Excel;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -72,8 +73,59 @@ class SalesReportController extends Controller
         );
     }
 
-    protected function filename(string $name, DateRange $range): string
+    /**
+     * Download the whole report as a workbook.
+     */
+    public function exportWorkbook(SalesReportRequest $request, GetSalesReport $getSalesReport, ListTopProducts $listTopProducts, ListTopSkus $listTopSkus): StreamedResponse
     {
-        return "{$name}-{$range->from->toDateString()}-to-{$range->to->toDateString()}.csv";
+        $range = $request->range();
+        $report = $getSalesReport->handle($range);
+
+        return Excel::download($this->filename('sales-report', $range, 'xlsx'), [
+            [
+                'name' => 'Summary',
+                'header' => ['From', 'To', 'Orders', 'Revenue (MMK)', 'Average order (MMK)'],
+                'rows' => [[
+                    $range->from->toDateString(),
+                    $range->to->toDateString(),
+                    $report['orders_count'],
+                    Excel::amount($report['revenue_cents']),
+                    Excel::amount($report['average_order_cents']),
+                ]],
+            ],
+            [
+                'name' => 'Days',
+                'header' => ['Date', 'Orders', 'Revenue (MMK)'],
+                'rows' => array_map(fn (array $day): array => [
+                    $day['date'],
+                    $day['orders_count'],
+                    Excel::amount($day['revenue_cents']),
+                ], $report['days']),
+            ],
+            [
+                'name' => 'Products',
+                'header' => ['Product', 'Sold', 'Revenue (MMK)'],
+                'rows' => array_map(fn (array $product): array => [
+                    $product['product_name'],
+                    $product['quantity'],
+                    Excel::amount($product['revenue_cents']),
+                ], $listTopProducts->handle($range, limit: null)),
+            ],
+            [
+                'name' => 'SKUs',
+                'header' => ['SKU', 'Product', 'Sold', 'Revenue (MMK)'],
+                'rows' => array_map(fn (array $sku): array => [
+                    $sku['sku_code'],
+                    $sku['product_name'],
+                    $sku['quantity'],
+                    Excel::amount($sku['revenue_cents']),
+                ], $listTopSkus->handle($range, limit: null)),
+            ],
+        ]);
+    }
+
+    protected function filename(string $name, DateRange $range, string $extension = 'csv'): string
+    {
+        return "{$name}-{$range->from->toDateString()}-to-{$range->to->toDateString()}.{$extension}";
     }
 }

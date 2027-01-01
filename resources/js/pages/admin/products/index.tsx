@@ -1,6 +1,9 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import type { ReactNode, SubmitEvent } from 'react';
+import FormSheet from '@/components/admin/form-sheet';
+import ImportForm from '@/components/admin/import-form';
+import SortableHead from '@/components/admin/sortable-head';
 import ConfirmDialog from '@/components/confirm-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -17,9 +20,19 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import AdminLayout from '@/layouts/admin-layout';
-import { create, destroy, edit, index } from '@/routes/admin/products';
+import { formatDateTime } from '@/lib/date';
+import { sortQuery, visitSorted } from '@/lib/list-sort';
+import {
+    create,
+    destroy,
+    download,
+    edit,
+    index,
+} from '@/routes/admin/products';
+import imports from '@/routes/admin/products/imports';
 import type {
     CategoryOption,
+    ListSort,
     Paginated,
     ProductListItem,
     ProductStatus,
@@ -34,33 +47,66 @@ type Filters = {
 export default function ProductsIndex({
     products,
     filters,
+    sort,
     categories,
+    form,
 }: {
     products: Paginated<ProductListItem>;
     filters: Filters;
+    sort: ListSort | null;
     categories: CategoryOption[];
+    /** The form open over the list, if any. */
+    form: 'import' | null;
 }) {
     const isFiltered =
         filters.search !== '' ||
         filters.category !== null ||
         filters.status !== null;
 
+    const query = {
+        search: filters.search || undefined,
+        category: filters.category ?? undefined,
+        status: filters.status ?? undefined,
+        ...sortQuery(sort),
+    };
+    const pageQuery = {
+        ...query,
+        page: products.current_page > 1 ? products.current_page : undefined,
+    };
+
     return (
         <>
-            <Head title="Products" />
+            <Head title={form === null ? 'Products' : 'Import products'} />
 
             <div className="flex flex-col gap-6">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <h1 className="text-2xl font-semibold tracking-tight">
                         Products
                     </h1>
-                    <Link href={create()} className={buttonVariants()}>
-                        New product
-                    </Link>
+                    <div className="flex flex-wrap gap-2">
+                        <a
+                            href={download.url({ query })}
+                            className={buttonVariants({ variant: 'outline' })}
+                        >
+                            Export Excel
+                        </a>
+                        <Link
+                            href={imports.create({ query: pageQuery })}
+                            preserveState
+                            preserveScroll
+                            className={buttonVariants({ variant: 'outline' })}
+                        >
+                            Import Excel
+                        </Link>
+                        <Link href={create()} className={buttonVariants()}>
+                            New product
+                        </Link>
+                    </div>
                 </div>
 
                 {(isFiltered || products.total > 0) && (
                     <ProductFilters
+                        sort={sort}
                         filters={filters}
                         categories={categories}
                         isFiltered={isFiltered}
@@ -73,11 +119,23 @@ export default function ProductsIndex({
                         hasProducts={products.total > 0}
                     />
                 ) : (
-                    <ProductTable products={products.data} />
+                    <ProductTable products={products.data} sort={sort} />
                 )}
 
-                <Pagination page={products} />
+                <Pagination page={products} showSinglePage />
             </div>
+
+            <FormSheet
+                open={form !== null}
+                closeUrl={index.url({ query: pageQuery })}
+                title="Import products"
+            >
+                <ImportForm
+                    {...imports.store.form()}
+                    sampleUrl={imports.sample.url()}
+                    description="Adds the products in the file with their variants, prices and stock. Products and SKUs that already exist are skipped, not changed."
+                />
+            </FormSheet>
         </>
     );
 }
@@ -86,10 +144,12 @@ ProductsIndex.layout = (page: ReactNode) => <AdminLayout>{page}</AdminLayout>;
 
 function ProductFilters({
     filters,
+    sort,
     categories,
     isFiltered,
 }: {
     filters: Filters;
+    sort: ListSort | null;
     categories: CategoryOption[];
     isFiltered: boolean;
 }) {
@@ -103,6 +163,7 @@ function ProductFilters({
                     search: next.search.trim() || undefined,
                     category: next.category ?? undefined,
                     status: next.status ?? undefined,
+                    ...sortQuery(sort),
                 },
             }),
             {},
@@ -242,7 +303,13 @@ function EmptyState({
     );
 }
 
-function ProductTable({ products }: { products: ProductListItem[] }) {
+function ProductTable({
+    products,
+    sort,
+}: {
+    products: ProductListItem[];
+    sort: ListSort | null;
+}) {
     const [productToDelete, setProductToDelete] =
         useState<ProductListItem | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
@@ -269,11 +336,50 @@ function ProductTable({ products }: { products: ProductListItem[] }) {
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Product</TableHead>
-                            <TableHead>Category</TableHead>
-                            <TableHead>Status</TableHead>
-                            <TableHead className="text-right">SKUs</TableHead>
-                            <TableHead className="text-right">Stock</TableHead>
+                            <SortableHead
+                                column="name"
+                                sort={sort}
+                                onSort={visitSorted}
+                            >
+                                Product
+                            </SortableHead>
+                            <SortableHead
+                                column="category_name"
+                                sort={sort}
+                                onSort={visitSorted}
+                            >
+                                Category
+                            </SortableHead>
+                            <SortableHead
+                                column="status"
+                                sort={sort}
+                                onSort={visitSorted}
+                            >
+                                Status
+                            </SortableHead>
+                            <SortableHead
+                                column="skus_count"
+                                sort={sort}
+                                onSort={visitSorted}
+                                className="text-right"
+                            >
+                                SKUs
+                            </SortableHead>
+                            <SortableHead
+                                column="total_stock"
+                                sort={sort}
+                                onSort={visitSorted}
+                                className="text-right"
+                            >
+                                Stock
+                            </SortableHead>
+                            <SortableHead
+                                column="created_at"
+                                sort={sort}
+                                onSort={visitSorted}
+                            >
+                                Created at
+                            </SortableHead>
                             <TableHead>
                                 <span className="sr-only">Actions</span>
                             </TableHead>
@@ -335,6 +441,10 @@ function ProductTable({ products }: { products: ProductListItem[] }) {
                                 </TableCell>
                                 <TableCell className="text-right tabular-nums">
                                     {product.total_stock}
+                                </TableCell>
+                                <TableCell className="whitespace-nowrap">
+                                    {product.created_at &&
+                                        formatDateTime(product.created_at)}
                                 </TableCell>
                                 <TableCell>
                                     <div className="flex justify-end gap-2">

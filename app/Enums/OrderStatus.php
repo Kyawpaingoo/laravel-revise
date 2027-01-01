@@ -13,6 +13,22 @@ enum OrderStatus: string
     case Expired = 'expired';
 
     /**
+     * Get the name that admins and customers see.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::PendingPayment => __('Awaiting payment'),
+            self::Paid => __('Paid'),
+            self::Processing => __('Processing'),
+            self::Shipped => __('Shipped'),
+            self::Delivered => __('Delivered'),
+            self::Cancelled => __('Cancelled'),
+            self::Expired => __('Expired'),
+        };
+    }
+
+    /**
      * The statuses of orders that count as sales.
      *
      * @return list<self>
